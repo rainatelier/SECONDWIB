@@ -1,0 +1,47 @@
+.ways {
+  text-align: center;
+}
+
+.ways .section-sub {
+  margin: 2px 0 34px;
+}
+
+.ways-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 400px));
+  gap: 60px;
+  justify-content: center;
+  text-align: left;
+}
+
+.way-card {
+  border: 4px solid var(--maroon);
+  border-radius: 30px;
+  padding: 24px 22px;
+  background: #fff;
+}
+
+.way-card h3 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 700;
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+
+.way-card p {
+  font-size: 13.5px;
+  margin-bottom: 18px;
+}
+
+.way-card .btn {
+  padding: 7px 14px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+@media (max-width: 900px) {
+  .ways-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
