@@ -1,8 +1,14 @@
 function App() {
   return (
-    <div>
-      <h1>SECOND WAVE</h1>
-      <p>Recovery doesn’t end when the emergency does.</p>
+    <div style={{ padding: '60px' }}>
+      <h1 className="display">
+        Recovery doesn’t end when the <em>emergency</em> does
+      </h1>
+      <p className="lead">
+        Second Wave is a Post-disaster Community Recovery and Resource
+        Coordination System.
+      </p>
+      <button className="btn pill">Get Started →</button>
     </div>
   )
 }

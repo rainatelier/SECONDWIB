@@ -1,0 +1,79 @@
+/* ===== Colors ng SECOND WAVE ===== */
+:root {
+  --maroon: #3a0a0e;
+  --red: #d92b2b;
+  --pink: #f2a5a1;
+  --bg: #fbf5f4;
+  --line: #ebdcdb;
+  --muted: #7a5c5e;
+  --ok: #2fa36b;
+  --warn: #e5a12b;
+  --info: #3b82c4;
+  --bad: #b3122b;
+  --grey: #9a8a8c;
+}
+
+/* ===== Pangunahing itsura ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--maroon);
+  font: 14px/1.45 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ===== Malaking heading (tulad ng sa landing page) ===== */
+.display {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(34px, 4.6vw, 55px);
+  line-height: 1.1;
+}
+
+.display em {
+  font-style: normal;
+  color: var(--red);
+}
+
+.lead {
+  font-family: 'Instrument Sans', 'Inter', sans-serif;
+  font-size: 17px;
+  margin: 26px 0 34px;
+  max-width: 480px;
+}
+
+/* ===== Button ===== */
+.btn {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-weight: 700;
+  font-size: 13px;
+  background: var(--red);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn.pill {
+  border-radius: 99px;
+  padding: 12px 24px;
+}
