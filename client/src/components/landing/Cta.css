@@ -1,0 +1,38 @@
+.cta {
+  background: #fff4ee;
+  text-align: center;
+  padding: clamp(36px, 5vw, 56px) 16px;
+}
+
+.cta h2 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(24px, 3vw, 36px);
+}
+
+.cta p {
+  font-weight: 600;
+  font-size: 20px;
+  margin: 10px 0 18px;
+  color: #040000;
+}
+
+.cta-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cta .cta-buttons .btn {
+  width: 102px;
+  height: 46px;
+  padding: 0;
+  font-size: 15px;
+}
+
+.cta .cta-buttons .cta-login {
+  background: #fff;
+  color: var(--maroon);
+  box-shadow: inset 0 0 0 1px var(--maroon);
+}

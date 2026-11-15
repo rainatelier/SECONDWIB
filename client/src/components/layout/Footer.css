@@ -1,0 +1,22 @@
+.footer {
+  background: #4a2327;
+  color: #fff;
+  font-size: 13px;
+  padding: 22px clamp(16px, 8vw, 230px);
+  line-height: 1.6;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.footer b {
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-size: 16px;
+}
+
+.footer-brand span {
+  font-size: 13px;
+}
