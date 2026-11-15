@@ -1,0 +1,68 @@
+.faq {
+  background: var(--maroon);
+  padding: clamp(36px, 5vw, 56px) 16px 70px;
+  color: #fff;
+}
+
+.faq-inner {
+  max-width: 867px;
+  margin: auto;
+}
+
+.faq h2 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(26px, 3vw, 36px);
+  color: #fff;
+  margin-bottom: 22px;
+}
+
+.faq-item {
+  background: #fff;
+  color: #040000;
+  border-radius: 16px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.faq-item button {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 19px 22px;
+  font-size: 18px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #040000;
+}
+
+.faq-item p {
+  padding: 0 22px 18px 54px;
+  font-weight: 300;
+  font-size: 17px;
+  color: #040000;
+  display: none;
+}
+
+.faq-item.open p {
+  display: block;
+}
+
+.faq-chevron {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.15s;
+}
+
+.faq-item.open .faq-chevron {
+  transform: rotate(90deg);
+}
