@@ -1,0 +1,124 @@
+.navbar {
+  background: var(--maroon);
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(14px, 4vw, 60px);
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  gap: 12px;
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #fff;
+}
+
+.navbar-brand svg {
+  width: 38px;
+  height: 34px;
+}
+
+.navbar-brand b {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+}
+
+.navbar-brand b i {
+  font-style: normal;
+  color: var(--pink);
+}
+
+.navbar-brand small {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  opacity: 0.9;
+}
+
+.navbar-links {
+  display: flex;
+  gap: 30px;
+}
+
+.navbar-links a {
+  color: #f3dad7;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.navbar-links a:hover {
+  color: #fff;
+}
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.navbar-login {
+  background: none;
+  border: 0;
+  color: #fff;
+  font-size: 16px;
+  padding: 0;
+}
+
+.navbar-signup {
+  background: #fff;
+  color: var(--maroon);
+  border: 0;
+  border-radius: 99px;
+  padding: 8px 22px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.navbar-toggle {
+  display: none;
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  border-radius: 9px;
+  width: 38px;
+  height: 36px;
+  place-items: center;
+}
+
+/* Maliit na screen: itago ang mga link at ipakita ang ☰ */
+@media (max-width: 900px) {
+  .navbar-links {
+    display: none;
+  }
+
+  .navbar.open .navbar-links {
+    display: flex;
+    position: absolute;
+    top: 56px;
+    left: 0;
+    right: 0;
+    background: var(--maroon);
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 20px;
+  }
+
+  .navbar-toggle {
+    display: grid;
+  }
+}
+
+@media (max-width: 640px) {
+  .navbar-actions {
+    gap: 12px;
+  }
+}
