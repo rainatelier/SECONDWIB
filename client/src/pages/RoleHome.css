@@ -1,0 +1,24 @@
+.role-home {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+}
+
+.role-home h1 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(28px, 4vw, 40px);
+}
+
+.role-pill {
+  padding: 6px 24px;
+  border-radius: 99px;
+  background: #fbdfdd;
+  color: var(--red);
+  font-weight: 700;
+  font-size: 12px;
+}

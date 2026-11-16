@@ -1,24 +1,40 @@
-import PublicNavbar from './components/layout/PublicNavbar'
-import Hero from './components/landing/Hero'
-import BarangayMarquee from './components/landing/BarangayMarquee'
-import HowItWorks from './components/landing/HowItWorks'
-import WaysToHelp from './components/landing/WaysToHelp'
-import Faq from './components/landing/Faq'
-import Cta from './components/landing/Cta'
-import Footer from './components/layout/Footer'
+import { Navigate, Route, Routes } from 'react-router-dom'
+import LandingPage from './pages/public/LandingPage'
+import RoleHome from './pages/RoleHome'
+import ProtectedRoute from './routes/ProtectedRoute'
 import LoginModal from './components/auth/LoginModal'
 
 function App() {
   return (
     <>
-      <PublicNavbar />
-      <Hero />
-      <BarangayMarquee />
-      <HowItWorks />
-      <WaysToHelp />
-      <Faq />
-      <Cta />
-      <Footer />
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route
+          path="/admin/dashboard"
+          element={
+            <ProtectedRoute kind="admin">
+              <RoleHome />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/volunteer/home"
+          element={
+            <ProtectedRoute kind="volunteer">
+              <RoleHome />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/community/home"
+          element={
+            <ProtectedRoute kind="community">
+              <RoleHome />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
       <LoginModal />
     </>
   )
