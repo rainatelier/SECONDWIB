@@ -8,7 +8,9 @@ async function request(path, options = {}) {
   const data = await response.json().catch(() => ({}))
 
   if (!response.ok) {
-    throw new Error(data.message || 'Something went wrong')
+    const error = new Error(data.message || 'Something went wrong')
+    error.code = data.code
+    throw error
   }
 
   return data

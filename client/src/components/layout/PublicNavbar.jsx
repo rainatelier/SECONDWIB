@@ -1,10 +1,13 @@
 import { useState } from 'react'
-import Logo from "../logo";
+import Logo from '../Logo'
+import { useAuth } from '../../hooks/useAuth'
 import './PublicNavbar.css'
 
 function PublicNavbar() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const { user, logout, openLogin } = useAuth()
   const closeMenu = () => setMenuOpen(false)
+  const firstName = user ? user.name.split(' ')[0] : ''
 
   return (
     <header className={menuOpen ? 'navbar open' : 'navbar'}>
@@ -26,8 +29,21 @@ function PublicNavbar() {
       </nav>
 
       <div className="navbar-actions">
-        <button className="navbar-login">Log In</button>
-        <button className="navbar-signup">Sign Up</button>
+        {user ? (
+          <>
+            <span className="navbar-greeting">Hi, {firstName}</span>
+            <button className="navbar-signup" onClick={logout}>
+              Log Out
+            </button>
+          </>
+        ) : (
+          <>
+            <button className="navbar-login" onClick={openLogin}>
+              Log In
+            </button>
+            <button className="navbar-signup">Sign Up</button>
+          </>
+        )}
         <button
           className="navbar-toggle"
           aria-label="Menu"

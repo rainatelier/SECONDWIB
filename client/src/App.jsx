@@ -6,6 +6,7 @@ import WaysToHelp from './components/landing/WaysToHelp'
 import Faq from './components/landing/Faq'
 import Cta from './components/landing/Cta'
 import Footer from './components/layout/Footer'
+import LoginModal from './components/auth/LoginModal'
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
       <Faq />
       <Cta />
       <Footer />
+      <LoginModal />
     </>
   )
 }

@@ -122,3 +122,9 @@
     gap: 12px;
   }
 }
+
+.navbar-greeting {
+  color: #fff;
+  font-size: 15px;
+  white-space: nowrap;
+}
