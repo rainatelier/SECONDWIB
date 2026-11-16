@@ -57,8 +57,8 @@ function LoginModal() {
             <label htmlFor="login-username">Username</label>
             <input
               id="login-username"
-              placeholder="name@example.com"
               autoComplete="username"
+              placeholder="Enter your username"
               maxLength={80}
               autoFocus
               value={username}
@@ -72,7 +72,7 @@ function LoginModal() {
               <input
                 id="login-password"
                 type={showPassword ? 'text' : 'password'}
-                placeholder="••••••••"
+                placeholder="Enter your password"
                 autoComplete="current-password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
