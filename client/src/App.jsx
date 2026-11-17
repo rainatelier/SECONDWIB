@@ -2,6 +2,8 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import LandingPage from './pages/public/LandingPage'
 import RoleHome from './pages/RoleHome'
 import PlaceholderPage from './pages/PlaceholderPage'
+import ReportNeed from './pages/community/ReportNeed'
+import MyReports from './pages/community/MyReports'
 import ProtectedRoute from './routes/ProtectedRoute'
 import AppLayout from './components/layout/AppLayout'
 import LoginModal from './components/auth/LoginModal'
@@ -9,6 +11,11 @@ import { NAV } from './config/navigation'
 import { HOME_PATH } from './config/roles'
 
 const KINDS = ['admin', 'volunteer', 'community']
+
+const PAGES = {
+  '/community/report-need': <ReportNeed />,
+  '/community/my-reports': <MyReports />,
+}
 
 function App() {
   return (
@@ -32,7 +39,7 @@ function App() {
                   item.to === HOME_PATH[kind] ? (
                     <RoleHome />
                   ) : (
-                    <PlaceholderPage title={item.label} />
+                    (PAGES[item.to] ?? <PlaceholderPage title={item.label} />)
                   )
                 }
               />

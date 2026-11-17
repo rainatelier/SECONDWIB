@@ -94,3 +94,100 @@ html {
   font-size: 15px;
   margin: 6px 0 30px;
 }
+
+:root {
+  --bd: rgba(58, 10, 14, 0.88);
+}
+
+a.btn {
+  text-decoration: none;
+}
+
+.btn.dark {
+  background: var(--maroon);
+}
+
+.card {
+  background: #fff;
+  border: 1px solid var(--bd);
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.card-head h3 {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.link-red {
+  color: var(--red);
+  font-weight: 700;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.field select,
+.field textarea {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--maroon);
+}
+
+.field select {
+  height: 38px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%233A0A0E' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px;
+  padding-right: 34px;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 84px;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: #d3a9a7;
+}
+
+.field select:focus-visible,
+.field textarea:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 2px;
+}
+
+.form-success {
+  color: var(--ok);
+  font-weight: 700;
+  font-size: 12.5px;
+  margin-top: 8px;
+}
+
+.empty {
+  text-align: center;
+  padding: 18px 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.empty b {
+  display: block;
+  color: var(--maroon);
+  font-size: 14px;
+  margin-bottom: 2px;
+}

@@ -1,0 +1,28 @@
+.pill {
+  display: inline-block;
+  padding: 3px 13px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  background: var(--grey);
+}
+
+.pill.ver {
+  background: var(--info);
+}
+
+.pill.ip,
+.pill.med {
+  background: var(--warn);
+}
+
+.pill.res,
+.pill.low {
+  background: var(--ok);
+}
+
+.pill.high {
+  background: var(--bad);
+}
