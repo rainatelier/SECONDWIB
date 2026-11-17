@@ -1,9 +1,12 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
+import { homePathFor } from '../../config/roles'
 import './LoginModal.css'
 
 function LoginModal() {
   const { loginOpen, closeLogin, login } = useAuth()
+  const navigate = useNavigate()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -24,9 +27,10 @@ function LoginModal() {
     setBusy(true)
 
     try {
-      await login(username, password)
+      const loggedIn = await login(username, password)
       setUsername('')
       setPassword('')
+      navigate(homePathFor(loggedIn))
     } catch (err) {
       setError(err.message)
     } finally {
@@ -57,8 +61,8 @@ function LoginModal() {
             <label htmlFor="login-username">Username</label>
             <input
               id="login-username"
+              placeholder="Enter your email"
               autoComplete="username"
-              placeholder="Enter your username"
               maxLength={80}
               autoFocus
               value={username}

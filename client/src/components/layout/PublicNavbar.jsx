@@ -1,13 +1,21 @@
 import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import Logo from '../Logo'
 import { useAuth } from '../../hooks/useAuth'
+import { homePathFor } from '../../config/roles'
 import './PublicNavbar.css'
 
 function PublicNavbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const { user, logout, openLogin } = useAuth()
+  const navigate = useNavigate()
   const closeMenu = () => setMenuOpen(false)
   const firstName = user ? user.name.split(' ')[0] : ''
+
+  const handleLogout = async () => {
+    await logout()
+    navigate('/')
+  }
 
   return (
     <header className={menuOpen ? 'navbar open' : 'navbar'}>
@@ -32,7 +40,10 @@ function PublicNavbar() {
         {user ? (
           <>
             <span className="navbar-greeting">Hi, {firstName}</span>
-            <button className="navbar-signup" onClick={logout}>
+            <Link className="navbar-login" to={homePathFor(user)}>
+              Dashboard
+            </Link>
+            <button className="navbar-signup" onClick={handleLogout}>
               Log Out
             </button>
           </>
