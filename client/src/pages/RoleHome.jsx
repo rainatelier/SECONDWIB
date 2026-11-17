@@ -14,7 +14,7 @@ function RoleHome() {
   return (
     <>
       <h1 className="page-title">
-        {getGreeting()}, {firstName}
+        {getGreeting()}, {firstName}!
       </h1>
       <p className="page-sub">Your dashboard is coming soon.</p>
     </>
