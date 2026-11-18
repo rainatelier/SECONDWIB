@@ -1,10 +1,27 @@
 import { Router } from 'express'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
-import { getUserByLogin, toPublicUser } from '../db/users.js'
+import {
+  createUser,
+  getUserByEmail,
+  getUserByLogin,
+  isTaken,
+  markEmailVerified,
+  toPublicUser,
+} from '../db/users.js'
+import {
+  checkCode,
+  codeAge,
+  COOLDOWN_SECONDS,
+  issueCode,
+} from '../db/emailCodes.js'
 import { requireAuth } from '../middleware/auth.js'
+import { MAIL_CONSOLE, sendVerificationCode } from '../utils/mailer.js'
 
 const router = Router()
+
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
+const ACCOUNT_TYPES = ['volunteer', 'community', 'organization']
 
 const COOKIE_BASE = {
   httpOnly: true,
@@ -21,9 +38,122 @@ const BLOCKED_STATUS = {
   Rejected: ['REJECTED', 'Your registration was not approved.'],
 }
 
+const CODE_ERRORS = {
+  MISSING: [400, 'INVALID_CODE', 'Invalid verification code.'],
+  WRONG: [400, 'INVALID_CODE', 'Invalid verification code.'],
+  EXPIRED: [400, 'EXPIRED_CODE', 'This code has expired. Request a new one.'],
+  LOCKED: [429, 'TOO_MANY_ATTEMPTS', 'Too many attempts. Request a new code.'],
+}
+
 function fail(res, status, code, message) {
   return res.status(status).json({ code, message })
 }
+
+function isStrongPassword(password) {
+  return (
+    password.length >= 6 &&
+    /[A-Z]/.test(password) &&
+    /[^A-Za-z0-9\s]/.test(password)
+  )
+}
+
+router.post('/register', async (req, res) => {
+  const body = req.body ?? {}
+  const username = String(body.username ?? '').trim()
+  const email = String(body.email ?? '').trim()
+  const password = String(body.password ?? '')
+  const confirm = String(body.confirm ?? '')
+  const role = body.role
+
+  if (!username || !email || !password || !confirm) {
+    return fail(res, 400, 'MISSING_FIELDS', 'Please fill in all fields.')
+  }
+  if (username.length < 3) {
+    return fail(res, 400, 'SHORT_USERNAME', 'Username must be at least 3 characters.')
+  }
+  if (username.length > 40 || email.length > 80) {
+    return fail(res, 400, 'TOO_LONG', 'The username or email is too long.')
+  }
+  if (!EMAIL_RE.test(email)) {
+    return fail(res, 400, 'BAD_EMAIL', 'Enter a valid email address.')
+  }
+  if (!ACCOUNT_TYPES.includes(role)) {
+    return fail(res, 400, 'BAD_ROLE', 'Invalid account type.')
+  }
+  if (isTaken(email, username)) {
+    return fail(res, 409, 'TAKEN', 'That username or email is already registered.')
+  }
+  if (!isStrongPassword(password)) {
+    return fail(res, 400, 'WEAK_PASSWORD', 'Password does not meet the requirements.')
+  }
+  if (password !== confirm) {
+    return fail(res, 400, 'MISMATCH', 'Passwords do not match.')
+  }
+
+  const user = createUser({
+    name: username,
+    username,
+    email,
+    password_hash: bcrypt.hashSync(password, 10),
+    role,
+    status: role === 'organization' ? 'Pending' : 'Active',
+  })
+
+  const code = issueCode(user.id)
+  await sendVerificationCode(user.email, code)
+
+  res.status(201).json({
+    email: user.email,
+    devCode: MAIL_CONSOLE ? code : undefined,
+  })
+})
+
+router.post('/verify', (req, res) => {
+  const code = String(req.body?.code ?? '').trim()
+  const user = getUserByEmail(req.body?.email ?? '')
+
+  if (!/^\d{5}$/.test(code)) {
+    return fail(res, 400, 'BAD_CODE_FORMAT', 'Enter the 5-digit code.')
+  }
+  if (!user) {
+    return fail(res, 400, 'INVALID_CODE', 'Invalid verification code.')
+  }
+  if (user.email_verified) {
+    return res.json({ verified: true, status: user.status })
+  }
+
+  const result = checkCode(user.id, code)
+  if (result !== 'OK') {
+    const [status, errorCode, message] = CODE_ERRORS[result]
+    return fail(res, status, errorCode, message)
+  }
+
+  markEmailVerified(user.id)
+  res.json({ verified: true, status: user.status })
+})
+
+router.post('/resend', async (req, res) => {
+  const user = getUserByEmail(req.body?.email ?? '')
+
+  if (!user || user.email_verified) {
+    return res.json({ ok: true })
+  }
+
+  const age = codeAge(user.id)
+  if (age !== null && age < COOLDOWN_SECONDS) {
+    return fail(
+      res,
+      429,
+      'TOO_SOON',
+      'Please wait a moment before requesting another code.'
+    )
+  }
+
+  const code = issueCode(user.id)
+  await sendVerificationCode(user.email, code)
+
+  res.json({ ok: true, devCode: MAIL_CONSOLE ? code : undefined })
+})
 
 router.post('/login', (req, res) => {
   const { login, password } = req.body ?? {}
@@ -43,7 +173,11 @@ router.post('/login', (req, res) => {
   }
 
   if (!user.email_verified) {
-    return fail(res, 403, 'UNVERIFIED', 'Please verify your email first.')
+    return res.status(403).json({
+      code: 'UNVERIFIED',
+      message: 'Please verify your email first.',
+      email: user.email,
+    })
   }
 
   const blocked = BLOCKED_STATUS[user.status]

@@ -122,9 +122,11 @@ const insertHistory = db.prepare(
 
 db.exec('BEGIN')
 try {
-  db.exec('DELETE FROM need_status_history; DELETE FROM needs; DELETE FROM users;')
   db.exec(
-    "DELETE FROM sqlite_sequence WHERE name IN ('need_status_history', 'needs', 'users');"
+    'DELETE FROM email_codes; DELETE FROM need_status_history; DELETE FROM needs; DELETE FROM users;'
+  )
+  db.exec(
+    "DELETE FROM sqlite_sequence WHERE name IN ('email_codes', 'need_status_history', 'needs', 'users');"
   )
 
   rows.forEach((row) => insertUser.run(row))
