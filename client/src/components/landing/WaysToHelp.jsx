@@ -1,6 +1,9 @@
+import { useJoin } from '../../hooks/useJoin'
 import './WaysToHelp.css'
 
 function WaysToHelp() {
+  const { reportNeed, offerHelp } = useJoin()
+
   return (
     <section className="section ways" id="ways">
       <h2>Two ways to be part of it</h2>
@@ -16,7 +19,9 @@ function WaysToHelp() {
             such as food, water, hygiene supplies or shelter, and see the
             status of each request.
           </p>
-          <button className="btn">Report a Need</button>
+          <button className="btn" onClick={reportNeed}>
+            Report a Need
+          </button>
         </div>
 
         <div className="way-card">
@@ -25,7 +30,9 @@ function WaysToHelp() {
             Volunteers, organizations and donors can offer goods or send money.
             Every offer is reviewed, recorded and tracked.
           </p>
-          <button className="btn">Offer Help</button>
+          <button className="btn" onClick={offerHelp}>
+            Offer Help
+          </button>
         </div>
       </div>
     </section>

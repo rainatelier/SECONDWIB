@@ -1,3 +1,4 @@
+import { useJoin } from '../../hooks/useJoin'
 import './Hero.css'
 
 function makeWave(amp, height) {
@@ -13,6 +14,7 @@ const PINK_WAVE = makeWave(46, 102)
 const RED_WAVE = makeWave(30, 64)
 
 function Hero() {
+  const { start } = useJoin()
   return (
     <section className="hero" id="home">
       <div>
@@ -27,7 +29,9 @@ function Hero() {
           Second Wave is a Post-disaster Community Recovery and Resource
           Coordination System.
         </p>
-        <button className="btn pill">Get Started →</button>
+        <button className="btn pill" onClick={start}>
+          Get Started →
+        </button>
       </div>
 
       <div className="hero-mark">

@@ -4,6 +4,7 @@ import RoleHome from './pages/RoleHome'
 import PlaceholderPage from './pages/PlaceholderPage'
 import ReportNeed from './pages/community/ReportNeed'
 import MyReports from './pages/community/MyReports'
+import NeedsList from './pages/admin/NeedsList'
 import ProtectedRoute from './routes/ProtectedRoute'
 import AppLayout from './components/layout/AppLayout'
 import LoginModal from './components/auth/LoginModal'
@@ -13,6 +14,7 @@ import { HOME_PATH } from './config/roles'
 const KINDS = ['admin', 'volunteer', 'community']
 
 const PAGES = {
+  '/admin/needs': <NeedsList />,
   '/community/report-need': <ReportNeed />,
   '/community/my-reports': <MyReports />,
 }

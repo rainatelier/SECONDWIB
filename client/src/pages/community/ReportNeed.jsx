@@ -1,11 +1,16 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import Pill from '../../components/ui/Pill'
 import { useAuth } from '../../hooks/useAuth'
 import { useMyNeeds } from '../../hooks/useMyNeeds'
 import { api } from '../../services/api'
 import { BARANGAYS } from '../../data/barangays'
-import { NEED_CATEGORIES, URGENCY_LEVELS } from '../../config/needs'
+import {
+  NEED_CATEGORIES,
+  URGENCY_LEVELS,
+  validateNeed,
+} from '../../config/needs'
 import { formatDate } from '../../utils/format'
 import './ReportNeed.css'
 
@@ -25,15 +30,27 @@ function ReportNeed() {
   const [form, setForm] = useState(() => makeForm(user))
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const [busy, setBusy] = useState(false)
 
   const update = (field) => (event) =>
     setForm({ ...form, [field]: event.target.value })
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = (event) => {
     event.preventDefault()
     setError('')
     setSuccess('')
+
+    const problem = validateNeed(form)
+    if (problem) {
+      setError(problem)
+      return
+    }
+
+    setConfirmOpen(true)
+  }
+
+  const handleConfirm = async () => {
     setBusy(true)
 
     try {
@@ -45,6 +62,7 @@ function ReportNeed() {
       setError(err.message)
     } finally {
       setBusy(false)
+      setConfirmOpen(false)
     }
   }
 
@@ -54,7 +72,8 @@ function ReportNeed() {
     <>
       <h1 className="page-title">Report a Need</h1>
       <p className="page-sub">
-        Tell us what your household or barangay needs. We will review your report and assess how we can provide the necessary assistance.
+        Tell us what your household or barangay still needs. An admin reviews
+        every report.
       </p>
 
       <div className="report-grid">
@@ -77,6 +96,7 @@ function ReportNeed() {
             <input
               id="need-barangay"
               list="barangay-options"
+              placeholder="Start typing... (105 barangays)"
               value={form.barangay}
               onChange={update('barangay')}
             />
@@ -92,7 +112,7 @@ function ReportNeed() {
             <input
               id="need-landmark"
               maxLength={80}
-              placeholder="e.g. Purok 3, near the barangay hall"
+              placeholder="Purok, street or nearby landmark"
               value={form.landmark}
               onChange={update('landmark')}
             />
@@ -104,6 +124,7 @@ function ReportNeed() {
               <input
                 id="need-people"
                 inputMode="numeric"
+                placeholder="Number of people"
                 value={form.peopleAffected}
                 onChange={update('peopleAffected')}
               />
@@ -129,6 +150,7 @@ function ReportNeed() {
               id="need-contact"
               inputMode="tel"
               maxLength={20}
+              placeholder="Mobile number"
               value={form.contactNumber}
               onChange={update('contactNumber')}
             />
@@ -139,7 +161,7 @@ function ReportNeed() {
             <textarea
               id="need-description"
               maxLength={300}
-              placeholder="e.g. Families lost stored food. No clean water since Sunday."
+              placeholder="Describe what is needed and since when"
               value={form.description}
               onChange={update('description')}
             />
@@ -156,9 +178,7 @@ function ReportNeed() {
             </div>
           )}
 
-          <button className="btn dark submit-report" disabled={busy}>
-            {busy ? 'Submitting…' : 'Submit report'}
-          </button>
+          <button className="btn dark submit-report">Submit report</button>
         </form>
 
         <section className="card">
@@ -192,15 +212,25 @@ function ReportNeed() {
           )}
 
           <div className="tip">
-            <b>Tips for a helpful report</b>
+            <b>Tips for a good report</b>
             <ul>
-              <li><strong>Specify the location:</strong> Provide the exact purok, street, or a nearby landmark to help identify where assistance is needed.</li>
-              <li><strong>Indicate the number of people affected:</strong> Include an estimate of how many individuals or households need assistance.</li>
-              <li><strong>Describe the needs clearly:</strong> Explain what resources or assistance are needed and how long the situation has been ongoing.</li>
+              <li>Name the exact purok or landmark.</li>
+              <li>Say how many people are affected.</li>
+              <li>Describe what is missing and since when.</li>
             </ul>
           </div>
         </section>
       </div>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Submit this report?"
+        message="Once submitted, a report cannot be edited. Please check that the details are correct."
+        confirmLabel="Yes, submit"
+        busy={busy}
+        onConfirm={handleConfirm}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </>
   )
 }
