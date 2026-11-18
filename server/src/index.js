@@ -2,6 +2,7 @@ import express from 'express'
 import cookieParser from 'cookie-parser'
 import authRoutes from './routes/auth.js'
 import needsRoutes from './routes/needs.js'
+import dashboardRoutes from './routes/dashboard.js'
 
 const app = express()
 const PORT = 3001
@@ -15,6 +16,7 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/auth', authRoutes)
 app.use('/api/needs', needsRoutes)
+app.use('/api/dashboard', dashboardRoutes)
 
 app.listen(PORT, () => {
   console.log(`SECOND WAVE API running at http://localhost:${PORT}`)

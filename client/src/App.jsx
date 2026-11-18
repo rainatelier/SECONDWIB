@@ -4,6 +4,7 @@ import RoleHome from './pages/RoleHome'
 import PlaceholderPage from './pages/PlaceholderPage'
 import ReportNeed from './pages/community/ReportNeed'
 import MyReports from './pages/community/MyReports'
+import Dashboard from './pages/admin/Dashboard'
 import NeedsList from './pages/admin/NeedsList'
 import ProtectedRoute from './routes/ProtectedRoute'
 import AppLayout from './components/layout/AppLayout'
@@ -12,6 +13,12 @@ import { NAV } from './config/navigation'
 import { HOME_PATH } from './config/roles'
 
 const KINDS = ['admin', 'volunteer', 'community']
+
+const HOME_PAGES = {
+  admin: <Dashboard />,
+  volunteer: <RoleHome />,
+  community: <RoleHome />,
+}
 
 const PAGES = {
   '/admin/needs': <NeedsList />,
@@ -38,11 +45,9 @@ function App() {
                 key={item.to}
                 path={item.to}
                 element={
-                  item.to === HOME_PATH[kind] ? (
-                    <RoleHome />
-                  ) : (
-                    (PAGES[item.to] ?? <PlaceholderPage title={item.label} />)
-                  )
+                  item.to === HOME_PATH[kind]
+                    ? HOME_PAGES[kind]
+                    : (PAGES[item.to] ?? <PlaceholderPage title={item.label} />)
                 }
               />
             ))}
