@@ -5,9 +5,11 @@ function ConfirmDialog({
   title,
   message,
   confirmLabel = 'Confirm',
+  danger = false,
   busy,
   onConfirm,
   onCancel,
+  children,
 }) {
   if (!open) return null
 
@@ -22,11 +24,16 @@ function ConfirmDialog({
       >
         <h2>{title}</h2>
         <p className="confirm-message">{message}</p>
+        {children}
         <div className="confirm-actions">
           <button className="btn out" onClick={onCancel} disabled={busy}>
             Cancel
           </button>
-          <button className="btn dark" onClick={onConfirm} disabled={busy}>
+          <button
+            className={danger ? 'btn danger' : 'btn dark'}
+            onClick={onConfirm}
+            disabled={busy}
+          >
             {busy ? 'Please wait…' : confirmLabel}
           </button>
         </div>

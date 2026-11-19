@@ -4,8 +4,11 @@ import RoleHome from './pages/RoleHome'
 import PlaceholderPage from './pages/PlaceholderPage'
 import ReportNeed from './pages/community/ReportNeed'
 import MyReports from './pages/community/MyReports'
+import OfferItems from './pages/volunteer/OfferItems'
 import Dashboard from './pages/admin/Dashboard'
 import NeedsList from './pages/admin/NeedsList'
+import RecentOffer from './pages/admin/RecentOffer'
+import Inventory from './pages/admin/Inventory'
 import Users from './pages/admin/Users'
 import ProtectedRoute from './routes/ProtectedRoute'
 import AppLayout from './components/layout/AppLayout'
@@ -25,7 +28,9 @@ const HOME_PAGES = {
 
 const PAGES = {
   '/admin/needs': <NeedsList />,
+  '/admin/offers': <RecentOffer />,
   '/admin/users': <Users />,
+  '/volunteer/offer-items': <OfferItems />,
   '/community/report-need': <ReportNeed />,
   '/community/my-reports': <MyReports />,
 }
@@ -57,6 +62,15 @@ function App() {
             ))}
           </Route>
         ))}
+        <Route
+          element={
+            <ProtectedRoute kind="admin">
+              <AppLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/admin/inventory" element={<Inventory />} />
+        </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <LoginModal />

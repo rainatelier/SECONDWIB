@@ -44,3 +44,37 @@ CREATE TABLE IF NOT EXISTS need_status_history (
   changed_by INTEGER REFERENCES users(id),
   changed_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS inventory_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  category TEXT NOT NULL,
+  quantity INTEGER NOT NULL DEFAULT 0 CHECK (quantity >= 0),
+  unit TEXT NOT NULL,
+  threshold INTEGER NOT NULL DEFAULT 20 CHECK (threshold >= 0)
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_inventory_name_unit
+  ON inventory_items (lower(name), unit);
+
+CREATE TABLE IF NOT EXISTS offers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  item TEXT NOT NULL,
+  category TEXT NOT NULL,
+  quantity INTEGER NOT NULL CHECK (quantity > 0),
+  unit TEXT NOT NULL,
+  donor_name TEXT NOT NULL,
+  anonymous INTEGER NOT NULL DEFAULT 0,
+  message TEXT,
+  handover TEXT NOT NULL CHECK (handover IN ('Drop-off', 'Pick-up', 'Deliver')),
+  barangay TEXT,
+  preferred_date TEXT NOT NULL,
+  contact_number TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'Accepted', 'Rejected')),
+  reason TEXT,
+  offered_by INTEGER NOT NULL REFERENCES users(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  decided_at TEXT,
+  decided_by INTEGER REFERENCES users(id),
+  inventory_item_id INTEGER REFERENCES inventory_items(id)
+);

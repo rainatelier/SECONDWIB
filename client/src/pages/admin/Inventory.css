@@ -1,0 +1,32 @@
+.back-link {
+  color: inherit;
+}
+
+.stock-pill {
+  display: inline-block;
+  padding: 3px 13px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.stock-pill.ok {
+  background: var(--ok);
+}
+
+.stock-pill.low {
+  background: var(--warn);
+}
+
+.stock-pill.out {
+  background: var(--bad);
+}
+
+.stock-row.low td {
+  background: #fff8e7;
+}
+
+.stock-row.out td {
+  background: #fdecec;
+}
