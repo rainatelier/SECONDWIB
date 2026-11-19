@@ -1,9 +1,10 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import LandingPage from './pages/public/LandingPage'
-import RoleHome from './pages/RoleHome'
 import PlaceholderPage from './pages/PlaceholderPage'
+import CommunityHome from './pages/community/CommunityHome'
 import ReportNeed from './pages/community/ReportNeed'
 import MyReports from './pages/community/MyReports'
+import VolunteerHome from './pages/volunteer/VolunteerHome'
 import OfferItems from './pages/volunteer/OfferItems'
 import Dashboard from './pages/admin/Dashboard'
 import NeedsList from './pages/admin/NeedsList'
@@ -22,8 +23,8 @@ const KINDS = ['admin', 'volunteer', 'community']
 
 const HOME_PAGES = {
   admin: <Dashboard />,
-  volunteer: <RoleHome />,
-  community: <RoleHome />,
+  volunteer: <VolunteerHome />,
+  community: <CommunityHome />,
 }
 
 const PAGES = {
