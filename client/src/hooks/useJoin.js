@@ -3,11 +3,11 @@ import { useAuth } from './useAuth'
 import { homePathFor, roleKind } from '../config/roles'
 
 export function useJoin() {
-  const { user, openLogin } = useAuth()
+  const { user, openLogin, openSignup } = useAuth()
   const navigate = useNavigate()
 
   const start = () => {
-    if (!user) return openLogin()
+    if (!user) return openSignup()
     navigate(homePathFor(user))
   }
 

@@ -5,7 +5,8 @@ import { api } from '../services/api'
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [loginOpen, setLoginOpen] = useState(false)
+  const [modal, setModal] = useState(null)
+  const [pending, setPending] = useState(null)
 
   useEffect(() => {
     api
@@ -18,7 +19,7 @@ export function AuthProvider({ children }) {
   const login = async (loginName, password) => {
     const data = await api.post('/auth/login', { login: loginName, password })
     setUser(data.user)
-    setLoginOpen(false)
+    setModal(null)
     return data.user
   }
 
@@ -32,9 +33,17 @@ export function AuthProvider({ children }) {
     loading,
     login,
     logout,
-    loginOpen,
-    openLogin: () => setLoginOpen(true),
-    closeLogin: () => setLoginOpen(false),
+    modal,
+    pending,
+    loginOpen: modal === 'login',
+    openLogin: () => setModal('login'),
+    openSignup: () => setModal('signup'),
+    openVerify: (info) => {
+      setPending(info)
+      setModal('verify')
+    },
+    closeModal: () => setModal(null),
+    closeLogin: () => setModal(null),
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

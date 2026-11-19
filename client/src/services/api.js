@@ -10,6 +10,7 @@ async function request(path, options = {}) {
   if (!response.ok) {
     const error = new Error(data.message || 'Something went wrong')
     error.code = data.code
+    error.data = data
     throw error
   }
 

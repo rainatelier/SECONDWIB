@@ -8,6 +8,9 @@ const CLASS_BY_VALUE = {
   High: 'high',
   Medium: 'med',
   Low: 'low',
+  Active: 'res',
+  Pending: 'ip',
+  Suspended: 'high',
 }
 
 function Pill({ value }) {

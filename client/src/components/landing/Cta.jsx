@@ -2,7 +2,7 @@ import { useAuth } from '../../hooks/useAuth'
 import './Cta.css'
 
 function Cta() {
-  const { user, openLogin } = useAuth()
+  const { user, openLogin, openSignup } = useAuth()
 
   return (
     <section className="cta">
@@ -11,7 +11,9 @@ function Cta() {
 
       {!user && (
         <div className="cta-buttons">
-          <button className="btn pill cta-signup">Sign Up</button>
+          <button className="btn pill cta-signup" onClick={openSignup}>
+            Sign Up
+          </button>
           <button className="btn pill cta-login" onClick={openLogin}>
             Log in
           </button>

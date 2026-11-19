@@ -6,9 +6,12 @@ import ReportNeed from './pages/community/ReportNeed'
 import MyReports from './pages/community/MyReports'
 import Dashboard from './pages/admin/Dashboard'
 import NeedsList from './pages/admin/NeedsList'
+import Users from './pages/admin/Users'
 import ProtectedRoute from './routes/ProtectedRoute'
 import AppLayout from './components/layout/AppLayout'
 import LoginModal from './components/auth/LoginModal'
+import SignUpModal from './components/auth/SignUpModal'
+import VerifyModal from './components/auth/VerifyModal'
 import { NAV } from './config/navigation'
 import { HOME_PATH } from './config/roles'
 
@@ -22,6 +25,7 @@ const HOME_PAGES = {
 
 const PAGES = {
   '/admin/needs': <NeedsList />,
+  '/admin/users': <Users />,
   '/community/report-need': <ReportNeed />,
   '/community/my-reports': <MyReports />,
 }
@@ -56,6 +60,8 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <LoginModal />
+      <SignUpModal />
+      <VerifyModal />
     </>
   )
 }

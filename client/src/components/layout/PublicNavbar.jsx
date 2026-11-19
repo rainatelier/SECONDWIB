@@ -7,7 +7,7 @@ import './PublicNavbar.css'
 
 function PublicNavbar() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const { user, logout, openLogin } = useAuth()
+  const { user, logout, openLogin, openSignup } = useAuth()
   const navigate = useNavigate()
   const closeMenu = () => setMenuOpen(false)
   const firstName = user ? user.name.split(' ')[0] : ''
@@ -52,7 +52,9 @@ function PublicNavbar() {
             <button className="navbar-login" onClick={openLogin}>
               Log In
             </button>
-            <button className="navbar-signup">Sign Up</button>
+            <button className="navbar-signup" onClick={openSignup}>
+              Sign Up
+            </button>
           </>
         )}
         <button

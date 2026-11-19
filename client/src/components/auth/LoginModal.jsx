@@ -1,22 +1,26 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
+import { api } from '../../services/api'
 import { homePathFor } from '../../config/roles'
 import './LoginModal.css'
+import './SignUpModal.css'
 
 function LoginModal() {
-  const { loginOpen, closeLogin, login } = useAuth()
+  const { loginOpen, closeLogin, login, openSignup, openVerify } = useAuth()
   const navigate = useNavigate()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
+  const [unverifiedEmail, setUnverifiedEmail] = useState('')
   const [busy, setBusy] = useState(false)
 
   if (!loginOpen) return null
 
   const close = () => {
     setError('')
+    setUnverifiedEmail('')
     setPassword('')
     closeLogin()
   }
@@ -24,6 +28,7 @@ function LoginModal() {
   const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
+    setUnverifiedEmail('')
     setBusy(true)
 
     try {
@@ -33,8 +38,18 @@ function LoginModal() {
       navigate(homePathFor(loggedIn))
     } catch (err) {
       setError(err.message)
+      setUnverifiedEmail(err.code === 'UNVERIFIED' ? err.data.email : '')
     } finally {
       setBusy(false)
+    }
+  }
+
+  const handleVerifyNow = async () => {
+    try {
+      const data = await api.post('/auth/resend', { email: unverifiedEmail })
+      openVerify({ email: unverifiedEmail, devCode: data.devCode })
+    } catch (err) {
+      setError(err.message)
     }
   }
 
@@ -101,6 +116,15 @@ function LoginModal() {
               {error}
             </div>
           )}
+          {unverifiedEmail && (
+            <button
+              type="button"
+              className="link-button"
+              onClick={handleVerifyNow}
+            >
+              Verify my email now
+            </button>
+          )}
 
           <div className="modal-actions">
             <button className="btn pill modal-submit" disabled={busy}>
@@ -108,6 +132,13 @@ function LoginModal() {
             </button>
           </div>
         </form>
+
+        <p className="modal-note">
+          No account yet?{' '}
+          <button type="button" className="link-button" onClick={openSignup}>
+            Sign up
+          </button>
+        </p>
       </div>
     </div>
   )

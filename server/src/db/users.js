@@ -13,6 +13,11 @@ const insertUser = db.prepare(`
   VALUES (@name, @username, @email, @password_hash, @role, @status, 0)
 `)
 const setVerified = db.prepare('UPDATE users SET email_verified = 1 WHERE id = ?')
+const allUsers = db.prepare(
+  'SELECT id, name, username, email, role, status, email_verified, created_at FROM users ORDER BY id DESC'
+)
+const updateStatus = db.prepare('UPDATE users SET status = ? WHERE id = ?')
+const updateRole = db.prepare('UPDATE users SET role = ? WHERE id = ?')
 
 const clean = (value) => String(value).trim().toLowerCase()
 
@@ -45,4 +50,31 @@ export function markEmailVerified(id) {
 export function toPublicUser(user) {
   const { password_hash, ...rest } = user
   return rest
+}
+
+function toUserRow(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    username: row.username,
+    email: row.email,
+    role: row.role,
+    status: row.status,
+    emailVerified: Boolean(row.email_verified),
+    createdAt: `${row.created_at.replace(' ', 'T')}Z`,
+  }
+}
+
+export function listUsers() {
+  return allUsers.all().map(toUserRow)
+}
+
+export function setUserStatus(id, status) {
+  updateStatus.run(status, id)
+  return toUserRow(findById.get(id))
+}
+
+export function setUserRole(id, role) {
+  updateRole.run(role, id)
+  return toUserRow(findById.get(id))
 }
