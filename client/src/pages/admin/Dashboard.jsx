@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Icon from '../../components/Icon'
+import ResourceOverview from '../../components/ui/ResourceOverview'
 import {
   CategoryBars,
   StatusDonut,
@@ -169,6 +170,8 @@ function Dashboard() {
               />
             </div>
 
+            <ResourceOverview />   
+            
             <div className="chart-row">
               <section className="card">
                 <div className="card-head">

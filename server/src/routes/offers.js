@@ -33,7 +33,7 @@ const todayPh = () => new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 
 
 router.use(requireAuth)
 
-router.post('/', requireRole('volunteer', 'organization'), (req, res) => {
+router.post('/', requireRole('volunteer', 'organization', 'community'), (req, res) => {
   const body = req.body ?? {}
   const item = String(body.item ?? '').trim()
   const category = String(body.category ?? '').trim()
@@ -93,7 +93,7 @@ router.post('/', requireRole('volunteer', 'organization'), (req, res) => {
   res.status(201).json({ offer })
 })
 
-router.get('/mine', requireRole('volunteer', 'organization'), (req, res) => {
+router.get('/mine', requireRole('volunteer', 'organization', 'community'), (req, res) => {
   res.json({ offers: listOffersByUser(req.user.id) })
 })
 

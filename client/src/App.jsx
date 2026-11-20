@@ -4,6 +4,7 @@ import PlaceholderPage from './pages/PlaceholderPage'
 import CommunityHome from './pages/community/CommunityHome'
 import ReportNeed from './pages/community/ReportNeed'
 import MyReports from './pages/community/MyReports'
+import OfferGoods from './pages/community/OfferGoods'
 import VolunteerHome from './pages/volunteer/VolunteerHome'
 import OfferTabs from './pages/volunteer/OfferTabs'
 import Dashboard from './pages/admin/Dashboard'
@@ -12,6 +13,7 @@ import NeedsList from './pages/admin/NeedsList'
 import RecentOffer from './pages/admin/RecentOffer'
 import MoneyDonation from './pages/admin/MoneyDonation'
 import Coordination from './pages/admin/Coordination'
+import Announcement from './pages/admin/Announcement'
 import Inventory from './pages/admin/Inventory'
 import Users from './pages/admin/Users'
 import ProtectedRoute from './routes/ProtectedRoute'
@@ -36,10 +38,12 @@ const PAGES = {
   '/admin/offers': <RecentOffer />,
   '/admin/money': <MoneyDonation />,
   '/admin/coordination': <Coordination />,
+  '/admin/announcements': <Announcement />,
   '/admin/users': <Users />,
   '/volunteer/offer-items': <OfferTabs />,
   '/community/report-need': <ReportNeed />,
   '/community/my-reports': <MyReports />,
+  '/community/offer-goods': <OfferGoods />,
 }
 
 function App() {
