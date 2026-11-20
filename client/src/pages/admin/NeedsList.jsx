@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import Icon from '../../components/Icon'
 import Pill from '../../components/ui/Pill'
 import StatCard from '../../components/ui/StatCard'
@@ -21,7 +22,8 @@ function NeedsList() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [query, setQuery] = useState('')
-  const [barangay, setBarangay] = useState('')
+  const location = useLocation()
+  const [barangay, setBarangay] = useState(location.state?.barangay ?? '')
   const [status, setStatus] = useState('')
   const [savingId, setSavingId] = useState(null)
 

@@ -1,0 +1,165 @@
+.map-find {
+  width: 100%;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--maroon);
+}
+
+.map-legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.status-chip {
+  display: inline-block;
+  border-radius: 99px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 12px;
+  white-space: nowrap;
+}
+
+.map-layout {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.map-panel {
+  border: 1px solid var(--maroon);
+  border-radius: 16px;
+  background: #fff;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  min-height: 500px;
+}
+
+.map-panel h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.map-panel > small {
+  font-size: 13px;
+  margin: 2px 0 14px;
+}
+
+.map-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.map-stats div {
+  border: 1px solid var(--maroon);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 11px;
+}
+
+.map-stats b {
+  display: block;
+  font-size: 22px;
+  margin-top: 3px;
+}
+
+.map-people {
+  font-size: 13.5px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.map-reports-title {
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.map-report-list {
+  flex: 1;
+  overflow: auto;
+  max-height: 250px;
+}
+
+.map-report {
+  border: 1px solid var(--maroon);
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.map-report b {
+  display: block;
+  font-size: 14px;
+}
+
+.map-report small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.map-empty {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.map-open {
+  margin-top: 12px;
+  height: 42px;
+  border-radius: 7px;
+}
+
+.map-box {
+  background: #bedce8;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  min-height: 360px;
+}
+
+.map-box svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.map-box path {
+  stroke: #fff;
+  stroke-width: 3;
+  cursor: pointer;
+}
+
+.map-box path.is-selected {
+  stroke: #3a0a0e;
+  stroke-width: 6;
+}
+
+.map-note {
+  position: absolute;
+  left: 14px;
+  bottom: 10px;
+  right: 14px;
+  font-size: 11.5px;
+  color: #3a0a0e;
+}
+
+@media (max-width: 1100px) {
+  .map-layout {
+    grid-template-columns: 1fr;
+  }
+}

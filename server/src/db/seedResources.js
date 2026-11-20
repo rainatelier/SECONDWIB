@@ -98,4 +98,19 @@ export function seedResources(ids) {
       decided_by: decided ? ids.annika : null,
     })
   })
+
+  
+  const insertDistribution = db.prepare(
+    'INSERT INTO distributions (need_id, inventory_item_id, quantity, assigned_by, created_at) VALUES (?, ?, ?, ?, ?)'
+  )
+
+  const DISTRIBUTIONS = [
+    [1, 'Bottled water 500ml', 60, 3],
+    [1, 'Canned sardines', 40, 3],
+    [5, 'Blankets', 30, 2],
+  ]
+
+  DISTRIBUTIONS.forEach(([needId, stock, quantity, daysAgo]) => {
+    insertDistribution.run(needId, itemIds[stock], quantity, ids.annika, stamp(daysAgo))
+  })
 }

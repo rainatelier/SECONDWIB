@@ -96,3 +96,12 @@ CREATE TABLE IF NOT EXISTS donations (
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_donations_method_reference
   ON donations (method, upper(reference));
+
+CREATE TABLE IF NOT EXISTS distributions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  need_id INTEGER NOT NULL REFERENCES needs(id),
+  inventory_item_id INTEGER NOT NULL REFERENCES inventory_items(id),
+  quantity INTEGER NOT NULL CHECK (quantity > 0),
+  assigned_by INTEGER NOT NULL REFERENCES users(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

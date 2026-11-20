@@ -7,6 +7,7 @@ import usersRoutes from './routes/users.js'
 import offersRoutes from './routes/offers.js'
 import inventoryRoutes from './routes/inventory.js'
 import donationsRoutes from './routes/donations.js'
+import distributionsRoutes from './routes/distributions.js'
 
 const app = express()
 const PORT = 3001
@@ -25,6 +26,7 @@ app.use('/api/users', usersRoutes)
 app.use('/api/offers', offersRoutes)
 app.use('/api/inventory', inventoryRoutes)
 app.use('/api/donations', donationsRoutes)
+app.use('/api/distributions', distributionsRoutes)
 
 app.listen(PORT, () => {
   console.log(`SECOND WAVE API running at http://localhost:${PORT}`)
