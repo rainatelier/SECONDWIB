@@ -33,7 +33,7 @@ Status as of November 20, 2026.
 | Recent Offer: accept, reject with reason, undo | Done |
 | Inventory (stock status, updated when offers are accepted) | Done (add and edit are planned) |
 | Users: approve organizations, suspend, reactivate, change role | Done |
-| Money Donation (record and confirm only) | In progress |
+| Money Donation (record and confirm only) | Done (dashboard total is planned) |
 | Coordination and distribution | Planned |
 | Location-based map tracker | Planned |
 | Announcements, Messages, Programs, Activities | Planned |
