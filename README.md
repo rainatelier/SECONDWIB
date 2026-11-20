@@ -34,8 +34,8 @@ Status as of November 20, 2026.
 | Inventory (stock status, updated when offers are accepted) | Done (add and edit are planned) |
 | Users: approve organizations, suspend, reactivate, change role | Done |
 | Money Donation (record and confirm only) | Done (dashboard total is planned) |
-| Coordination and distribution | Planned |
-| Location-based map tracker | Planned |
+| Coordination and distribution (assign inventory to needs, stock is deducted) | Done |
+| Location-based map tracker (schematic map of 12 barangays) | Done |
 | Announcements, Messages, Programs, Activities | Planned |
 | Real email delivery and Forgot password | Planned |
 
@@ -139,6 +139,8 @@ Additional test accounts: `greencross` (organization awaiting approval), `pedro`
 | Inventory | `GET /api/inventory` (admin) |
 | Users | `GET /api/users` (admin), `PATCH /api/users/:id/status`, `PATCH /api/users/:id/role` |
 | Dashboard | `GET /api/dashboard?range=7d\|30d\|90d\|all` (admin) |
+| Donations | `POST /api/donations`, `GET /api/donations/mine`, `GET /api/donations` (admin), `PATCH /api/donations/:id/decision`, `POST /api/donations/receive-all` |
+| Distributions | `GET /api/distributions` (admin), `POST /api/distributions` (admin) |
 
 ## Team
 
