@@ -21,6 +21,16 @@ const OFFERS = [
   { by: 'summer', donor: 'Summer Rain De Ocampo', item: 'Paracetamol 500mg', category: 'Hygiene / Medicine', quantity: 20, unit: 'boxes', handover: 'Drop-off', status: 'Accepted', stock: 'Paracetamol 500mg', daysAgo: 18 },
 ]
 
+const DONATIONS = [
+  { by: 'summer', donor: 'Carla Mendoza', amount: 2500, method: 'GCash', reference: 'GC88219043', status: 'Received', daysAgo: 9 },
+  { by: 'greencross', donor: 'Green Cross PH', anonymous: 1, amount: 10000, method: 'BDO Transfer', reference: 'BDO20261008', status: 'Received', daysAgo: 8 },
+  { by: 'summer', donor: 'Mark Tan', amount: 500, method: 'Maya QR', reference: 'MY55120077', status: 'Pending', daysAgo: 1 },
+  { by: 'pedro', donor: 'Peter Go', amount: 3000, method: 'BDO Transfer', reference: 'BDO20261012', status: 'Pending', daysAgo: 1 },
+  { by: 'summer', donor: 'Rosa Villanueva', amount: 1500, method: 'GCash', reference: 'GC77100235', status: 'Received', daysAgo: 14 },
+  { by: 'pedro', donor: 'Sunrise Foundation', amount: 5000, method: 'BDO Transfer', reference: 'BDO20261001', status: 'Received', daysAgo: 20 },
+  { by: 'summer', donor: 'Joel Cruz', amount: 200, method: 'GCash', reference: 'GC11200987', status: 'Rejected', daysAgo: 6 },
+]
+
 const stamp = (daysAgo) =>
   new Date(Date.now() - daysAgo * 86400000)
     .toISOString()
@@ -64,6 +74,28 @@ export function seedResources(ids) {
       decided_at: decided ? stamp(Math.max(offer.daysAgo - 1, 0)) : null,
       decided_by: decided ? ids.annika : null,
       inventory_item_id: offer.stock ? itemIds[offer.stock] : null,
+    })
+  })
+
+  const insertDonation = db.prepare(`
+    INSERT INTO donations (donor_name, anonymous, amount_cents, method, reference, status, donated_by, created_at, decided_at, decided_by)
+    VALUES (@donor_name, @anonymous, @amount_cents, @method, @reference, @status, @donated_by, @created_at, @decided_at, @decided_by)
+  `)
+
+  DONATIONS.forEach((donation) => {
+    const decided = donation.status !== 'Pending'
+
+    insertDonation.run({
+      donor_name: donation.donor,
+      anonymous: donation.anonymous ?? 0,
+      amount_cents: donation.amount * 100,
+      method: donation.method,
+      reference: donation.reference,
+      status: donation.status,
+      donated_by: ids[donation.by],
+      created_at: stamp(donation.daysAgo),
+      decided_at: decided ? stamp(Math.max(donation.daysAgo - 1, 0)) : null,
+      decided_by: decided ? ids.annika : null,
     })
   })
 }

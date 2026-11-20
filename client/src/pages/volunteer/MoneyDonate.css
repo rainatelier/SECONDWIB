@@ -1,0 +1,84 @@
+.amount-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  padding: 8px 16px;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.amount-box input {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--maroon);
+  width: 100%;
+}
+
+.amount-box input:focus-visible {
+  outline: none;
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0 16px;
+}
+
+.chips button {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 99px;
+  padding: 6px 16px;
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--maroon);
+}
+
+.chips button.on {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
+.method-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--maroon);
+  color: #fff;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  margin-bottom: 6px;
+}
+
+.reference-field {
+  max-width: 340px;
+}
+
+.hint {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.submit-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.submit-row .hint {
+  margin-top: 0;
+}
+
+.submit-row .submit-offer {
+  padding: 12px 30px;
+}

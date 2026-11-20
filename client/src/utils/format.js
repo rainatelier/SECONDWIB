@@ -35,3 +35,12 @@ export function getGreeting() {
   if (hour < 18) return 'Good afternoon'
   return 'Good evening'
 }
+
+export function peso(amount) {
+  return new Intl.NumberFormat('en-PH', {
+    style: 'currency',
+    currency: 'PHP',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(amount)
+}

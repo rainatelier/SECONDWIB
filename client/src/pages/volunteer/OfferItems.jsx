@@ -82,7 +82,6 @@ function OfferItems() {
 
   return (
     <>
-      <h1 className="page-title">Offer Items</h1>
 
       <div className="offer-grid">
         <form className="card offer-card" onSubmit={handleSubmit} noValidate>

@@ -12,6 +12,7 @@ const CLASS_BY_VALUE = {
   Pending: 'ip',
   Suspended: 'high',
   Accepted: 'res',
+  Received: 'res',
   Rejected: 'high',
   Available: 'res',
   'Out of stock': 'high',

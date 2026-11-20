@@ -1,0 +1,42 @@
+.money-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
+  align-items: start;
+}
+
+.money-side {
+  display: grid;
+  gap: 16px;
+}
+
+.wait-card {
+  background: #fbefd2;
+}
+
+.wait-card h3 {
+  font-size: 14px;
+}
+
+.wait-card b {
+  display: block;
+  font-size: 28px;
+  margin: 6px 0;
+}
+
+.wait-card p {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.wait-card .btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (max-width: 1100px) {
+  .money-grid {
+    grid-template-columns: 1fr;
+  }
+}

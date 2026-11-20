@@ -78,3 +78,21 @@ CREATE TABLE IF NOT EXISTS offers (
   decided_by INTEGER REFERENCES users(id),
   inventory_item_id INTEGER REFERENCES inventory_items(id)
 );
+
+CREATE TABLE IF NOT EXISTS donations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  donor_name TEXT NOT NULL,
+  anonymous INTEGER NOT NULL DEFAULT 0,
+  amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+  method TEXT NOT NULL CHECK (method IN ('GCash', 'Maya QR', 'BDO Transfer')),
+  reference TEXT NOT NULL,
+  message TEXT,
+  status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'Received', 'Rejected')),
+  donated_by INTEGER NOT NULL REFERENCES users(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  decided_at TEXT,
+  decided_by INTEGER REFERENCES users(id)
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_donations_method_reference
+  ON donations (method, upper(reference));

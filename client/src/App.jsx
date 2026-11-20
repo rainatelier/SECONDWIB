@@ -5,10 +5,11 @@ import CommunityHome from './pages/community/CommunityHome'
 import ReportNeed from './pages/community/ReportNeed'
 import MyReports from './pages/community/MyReports'
 import VolunteerHome from './pages/volunteer/VolunteerHome'
-import OfferItems from './pages/volunteer/OfferItems'
+import OfferTabs from './pages/volunteer/OfferTabs'
 import Dashboard from './pages/admin/Dashboard'
 import NeedsList from './pages/admin/NeedsList'
 import RecentOffer from './pages/admin/RecentOffer'
+import MoneyDonation from './pages/admin/MoneyDonation'
 import Inventory from './pages/admin/Inventory'
 import Users from './pages/admin/Users'
 import ProtectedRoute from './routes/ProtectedRoute'
@@ -30,8 +31,9 @@ const HOME_PAGES = {
 const PAGES = {
   '/admin/needs': <NeedsList />,
   '/admin/offers': <RecentOffer />,
+  '/admin/money': <MoneyDonation />,
   '/admin/users': <Users />,
-  '/volunteer/offer-items': <OfferItems />,
+  '/volunteer/offer-items': <OfferTabs />,
   '/community/report-need': <ReportNeed />,
   '/community/my-reports': <MyReports />,
 }
