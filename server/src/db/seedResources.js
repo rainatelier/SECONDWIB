@@ -113,4 +113,21 @@ export function seedResources(ids) {
   DISTRIBUTIONS.forEach(([needId, stock, quantity, daysAgo]) => {
     insertDistribution.run(needId, itemIds[stock], quantity, ids.annika, stamp(daysAgo))
   })
+
+  
+  const insertPost = db.prepare(
+    'INSERT INTO announcements (title, body, category, audience, pinned, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+  )
+
+  const POSTS = [
+    ['Welcome to SECOND WAVE', 'Report needs, offer goods and follow every step of the recovery in one place.', 'Announcement', 'Everyone', 1, 12],
+    ['Relief distribution schedule', 'Goods are given out every Saturday, 8 AM, at the barangay hall. Bring a valid ID.', 'Announcement', 'Community', 0, 8],
+    ['Free medical check-up this week', 'Open to all residents of Bolbok and nearby barangays this Saturday.', 'Update', 'Community', 0, 4],
+    ['Posting guidelines', 'Offers need an item name, a quantity and a preferred date. Hand-over details are shown on the form.', 'Volunteers', 'Volunteers', 0, 9],
+    ['Thank you, volunteers', 'Thank you to everyone who has offered goods and donations so far.', 'Update', 'Everyone', 0, 2],
+  ]
+
+  POSTS.forEach(([title, body, category, audience, pinned, daysAgo]) => {
+    insertPost.run(title, body, category, audience, pinned, ids.annika, stamp(daysAgo))
+  })
 }

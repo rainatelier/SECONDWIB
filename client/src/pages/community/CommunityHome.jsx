@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import Pill from '../../components/ui/Pill'
 import StatCard from '../../components/ui/StatCard'
+import AnnouncementFeed from '../../components/ui/AnnouncementFeed'
 import { useAuth } from '../../hooks/useAuth'
 import { useMyNeeds } from '../../hooks/useMyNeeds'
 import { statusGroup } from '../../config/needs'
@@ -27,6 +28,7 @@ function CommunityHome() {
         </Link>
       </div>
 
+      <AnnouncementFeed />
       <div className="stat-grid">
         <StatCard label="Reports submitted" value={needs.length} icon="fileChart" />
         <StatCard label="Pending" value={count('Pending')} icon="clock" tone="t1" />

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import Pill from '../../components/ui/Pill'
 import StatCard from '../../components/ui/StatCard'
+import AnnouncementFeed from '../../components/ui/AnnouncementFeed'
 import { useAuth } from '../../hooks/useAuth'
 import { useMyOffers } from '../../hooks/useMyOffers'
 import { formatDate, getGreeting } from '../../utils/format'
@@ -26,6 +27,7 @@ function VolunteerHome() {
         </Link>
       </div>
 
+      <AnnouncementFeed />
       <div className="stat-grid">
         <StatCard label="Offers submitted" value={offers.length} icon="package" />
         <StatCard

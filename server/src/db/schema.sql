@@ -105,3 +105,14 @@ CREATE TABLE IF NOT EXISTS distributions (
   assigned_by INTEGER NOT NULL REFERENCES users(id),
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS announcements (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  category TEXT NOT NULL CHECK (category IN ('Announcement', 'Update', 'Volunteers')),
+  audience TEXT NOT NULL CHECK (audience IN ('Everyone', 'Volunteers', 'Community')),
+  pinned INTEGER NOT NULL DEFAULT 0,
+  created_by INTEGER NOT NULL REFERENCES users(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
