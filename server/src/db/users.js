@@ -47,9 +47,23 @@ export function markEmailVerified(id) {
   setVerified.run(id)
 }
 
+function parseList(value) {
+  try {
+    return JSON.parse(value ?? '[]')
+  } catch {
+    return []
+  }
+}
+
 export function toPublicUser(user) {
-  const { password_hash, ...rest } = user
-  return rest
+  const { password_hash, skills, available_days, preferred_barangays, ...rest } = user
+
+  return {
+    ...rest,
+    skills: parseList(skills),
+    availableDays: parseList(available_days),
+    preferredBarangays: parseList(preferred_barangays),
+  }
 }
 
 function toUserRow(row) {

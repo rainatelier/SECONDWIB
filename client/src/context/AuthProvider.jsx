@@ -33,6 +33,7 @@ export function AuthProvider({ children }) {
     loading,
     login,
     logout,
+    updateUser: setUser,
     modal,
     pending,
     loginOpen: modal === 'login',

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import Logo from '../Logo'
 import Icon from '../Icon'
 import { useAuth } from '../../hooks/useAuth'
@@ -83,7 +83,11 @@ function AppLayout() {
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen(!menuOpen)}
             >
-              <Icon name="userCircle" />
+              {user.photo ? (
+                <img className="icon-photo" src={user.photo} alt="" />
+              ) : (
+                <Icon name="userCircle" />
+              )}
             </button>
             {menuOpen && (
               <div className="account-menu">
@@ -91,6 +95,15 @@ function AppLayout() {
                   <b>{user.name}</b>
                   {user.email}
                 </div>
+                {kind !== 'admin' && (
+                  <Link
+                    className="account-link"
+                    to={`/${kind}/profile`}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    My Profile
+                  </Link>
+                )}
                 <button className="account-logout" onClick={handleLogout}>
                   Log out
                 </button>
@@ -139,15 +152,23 @@ function AppLayout() {
           </nav>
 
           {kind !== 'admin' && (
-            <div className="sidebar-profile">
-              <div className="sidebar-avatar">
-                {user.name[0].toUpperCase()}
-              </div>
-              <div className="sidebar-name">
+            <Link
+              className="sidebar-profile"
+              to={`/${kind}/profile`}
+              onClick={() => setDrawerOpen(false)}
+            >
+              <span className="sidebar-avatar">
+                {user.photo ? (
+                  <img src={user.photo} alt="" />
+                ) : (
+                  user.name[0].toUpperCase()
+                )}
+              </span>
+              <span className="sidebar-name">
                 <b>{user.name}</b>
                 <small>{ROLE_PILL[user.role]}</small>
-              </div>
-            </div>
+              </span>
+            </Link>
           )}
         </aside>
 

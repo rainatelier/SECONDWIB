@@ -16,6 +16,7 @@ import Coordination from './pages/admin/Coordination'
 import Announcement from './pages/admin/Announcement'
 import Inventory from './pages/admin/Inventory'
 import Users from './pages/admin/Users'
+import Profile from './pages/Profile'
 import ProtectedRoute from './routes/ProtectedRoute'
 import AppLayout from './components/layout/AppLayout'
 import LoginModal from './components/auth/LoginModal'
@@ -81,6 +82,24 @@ function App() {
           }
         >
           <Route path="/admin/inventory" element={<Inventory />} />
+        </Route>
+                <Route
+          element={
+            <ProtectedRoute kind="volunteer">
+              <AppLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/volunteer/profile" element={<Profile />} />
+        </Route>
+        <Route
+          element={
+            <ProtectedRoute kind="community">
+              <AppLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/community/profile" element={<Profile />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
