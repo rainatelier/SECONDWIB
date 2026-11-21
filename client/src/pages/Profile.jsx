@@ -79,7 +79,7 @@ function Profile() {
     event.target.value = ''
 
     if (!file) return
-    if (!file.type.startsWith('image/') || file.size > 2000000) {
+    if (!file.type.startsWith('image/') || file.size < 2000000) {
       setError('Choose an image under 2 MB.')
       return
     }
