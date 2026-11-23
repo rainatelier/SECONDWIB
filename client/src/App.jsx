@@ -23,6 +23,8 @@ import LoginModal from './components/auth/LoginModal'
 import SignUpModal from './components/auth/SignUpModal'
 import VerifyModal from './components/auth/VerifyModal'
 import CommunityAnnouncements from './pages/community/CommunityAnnouncements'
+import MyActivities from './pages/volunteer/MyActivities'
+import Programs from './pages/community/Programs'
 import { NAV } from './config/navigation'
 import { HOME_PATH } from './config/roles'
 
@@ -46,6 +48,8 @@ const PAGES = {
   '/community/report-need': <ReportNeed />,
   '/community/my-reports': <MyReports />,
   '/community/offer-goods': <OfferGoods />,
+  '/volunteer/activities': <MyActivities />,
+  '/community/programs': <Programs />,
 }
 
 function App() {

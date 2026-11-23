@@ -37,7 +37,9 @@ Status as of November 23, 2026.
 | Coordination and distribution (assign inventory to needs, stock is deducted) | Done |
 | Location-based map tracker (schematic map of 12 barangays) | Done |
 | Announcements (posts with photos, pinned banner, drafts, likes, scheduled donations and events, Join and Remind me) | Done |
-| Messages, Programs, Activities | Planned |
+| Programs (community, join and leave with slot limits) | Done |
+| My Activities (volunteer calendar of joined events) | Done |
+| Messages | Planned |
 | Real email delivery and Forgot password | Planned |
 
 ## Scope and limitations
@@ -143,6 +145,7 @@ Additional test accounts: `greencross` (organization awaiting approval), `pedro`
 | Donations | `POST /api/donations`, `GET /api/donations/mine`, `GET /api/donations` (admin), `PATCH /api/donations/:id/decision`, `POST /api/donations/receive-all` |
 | Distributions | `GET /api/distributions` (admin), `POST /api/distributions` (admin) |
 | Announcements | `GET/POST /api/announcements/posts`, `PATCH/DELETE /api/announcements/posts/:id`, `POST /api/announcements/posts/:id/like`, `GET/POST /api/announcements/events`, `DELETE /api/announcements/events/:id`, `GET /api/announcements/events/joined`, `POST /api/announcements/events/:id/join`, `POST /api/announcements/events/:id/remind` |
+| Programs | `GET /api/programs`, `POST /api/programs/:id/join` |
 
 ## Team
 

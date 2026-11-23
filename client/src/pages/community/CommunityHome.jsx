@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import Pill from '../../components/ui/Pill'
 import StatCard from '../../components/ui/StatCard'
 import AnnouncementFeed from '../../components/ui/AnnouncementFeed'
+import AnnouncementsHome from '../../components/announcements/AnnouncementsHome'
 import { useAuth } from '../../hooks/useAuth'
 import { useMyNeeds } from '../../hooks/useMyNeeds'
 import { statusGroup } from '../../config/needs'
@@ -22,6 +23,7 @@ function CommunityHome() {
             {getGreeting()}, {firstName}!
           </h1>
           <p className="page-sub">Here is the latest from the Second Wave team.</p>
+          <AnnouncementsHome mode="community" />
         </div>
         <Link className="btn" to="/community/report-need">
           Report a Need
