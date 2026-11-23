@@ -1,12 +1,36 @@
-import { useState } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import Logo from '../Logo'
 import Icon from '../Icon'
 import ChatWidget from '../chat/ChatWidget'
 import { useAuth } from '../../hooks/useAuth'
+import { api } from '../../services/api'
+import { timeAgo } from '../../utils/format'
 import { NAV } from '../../config/navigation'
 import { ROLE_PILL, roleKind } from '../../config/roles'
 import './AppLayout.css'
+import './AppLayoutExtras.css'
+
+const ROLE_LABELS = {
+  admin: 'Admin',
+  volunteer: 'Volunteer',
+  community: 'Community Member',
+}
+
+const CRUMBS = {
+  '/admin/needs': 'Needs List',
+  '/admin/offers': 'Recent Offer',
+  '/admin/money': 'Money Donation',
+  '/admin/coordination': 'Coordination',
+  '/admin/announcements': 'Announcements',
+  '/admin/users': 'Users',
+  '/admin/messages': 'Messages',
+  '/volunteer/home': 'Dashboard',
+  '/community/home': 'Dashboard',
+  '/community/announcements': 'Announcements',
+}
+
+const NO_ALERTS = { offers: 0, money: 0, inventory: 0, messages: 0 }
 
 function groupItems(items) {
   return items.reduce((groups, item) => {
@@ -23,18 +47,80 @@ function groupItems(items) {
   }, [])
 }
 
+function activityTarget(text) {
+  if (/offer/i.test(text)) return '/admin/offers'
+  if (/money|donation|receipt/i.test(text)) return '/admin/money'
+  if (/inventory/i.test(text)) return '/admin/inventory'
+  if (/announcement/i.test(text)) return '/admin/announcements'
+  if (/account|registered|verified email/i.test(text)) return '/admin/users'
+  if (/need|reported|marked|SW-\d+/i.test(text)) return '/admin/needs'
+  return '/admin/dashboard'
+}
+
+function activityColor(text) {
+  if (/accepted|resolved/i.test(text)) return '#2FA36B'
+  if (/money|donation/i.test(text)) return '#D92B2B'
+  if (/rejected|declined/i.test(text)) return '#B3122B'
+  return '#3B82C4'
+}
+
+function BellIcon() {
+  return (
+    <svg className="bell-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" />
+    </svg>
+  )
+}
+
+function plural(count, one, many) {
+  return `${count} ${count === 1 ? one : many}`
+}
+
 function AppLayout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [mini, setMini] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [bellOpen, setBellOpen] = useState(false)
+  const [alerts, setAlerts] = useState(NO_ALERTS)
+  const [activity, setActivity] = useState([])
 
   const kind = roleKind(user.role)
   const groups = groupItems(NAV[kind])
   const sidebarClass = ['sidebar', mini && 'mini', drawerOpen && 'open']
     .filter(Boolean)
     .join(' ')
+
+  useEffect(() => {
+    let active = true
+
+    const load = () => {
+      const calls = [api.get('/messages/unread')]
+      if (kind === 'admin') calls.push(api.get('/dashboard/resources'))
+
+      Promise.all(calls)
+        .then(([messages, resources]) => {
+          if (!active) return
+          setAlerts({
+            messages: messages.unread,
+            offers: resources ? resources.offers.pending : 0,
+            money: resources ? resources.donations.pendingCount : 0,
+            inventory: resources ? resources.inventory.low + resources.inventory.out : 0,
+          })
+        })
+        .catch(() => {})
+    }
+
+    load()
+    const timer = setInterval(load, 15000)
+
+    return () => {
+      active = false
+      clearInterval(timer)
+    }
+  }, [kind])
 
   const toggleSidebar = () => {
     if (window.matchMedia('(max-width: 900px)').matches) {
@@ -44,10 +130,57 @@ function AppLayout() {
     }
   }
 
+  const toggleBell = () => {
+    const next = !bellOpen
+    setBellOpen(next)
+    setMenuOpen(false)
+
+    if (next && kind === 'admin') {
+      api
+        .get('/dashboard?range=7d')
+        .then((data) => setActivity(data.activity.slice(0, 5)))
+        .catch(() => setActivity([]))
+    }
+  }
+
+  const toggleMenu = () => {
+    setMenuOpen(!menuOpen)
+    setBellOpen(false)
+  }
+
+  const openTarget = (path) => {
+    setBellOpen(false)
+    navigate(path)
+  }
+
   const handleLogout = async () => {
     await logout()
     navigate('/')
   }
+
+  const attention = [
+    [alerts.offers, plural(alerts.offers, 'offer', 'offers') + ' waiting for review', '/admin/offers'],
+    [
+      alerts.money,
+      plural(alerts.money, 'money donation', 'money donations') + ' awaiting confirmation',
+      '/admin/money',
+    ],
+    [
+      alerts.inventory,
+      plural(alerts.inventory, 'inventory item', 'inventory items') + ' low or out of stock',
+      '/admin/inventory',
+    ],
+    [
+      alerts.messages,
+      plural(alerts.messages, 'unread message', 'unread messages'),
+      '/admin/messages',
+    ],
+  ].filter((row) => row[0] > 0)
+
+  const hasAlerts =
+    kind === 'admin' ? attention.length > 0 : alerts.messages > 0
+  const crumb = CRUMBS[pathname]
+  const messagesPath = '/admin/messages'
 
   return (
     <div className="app" data-kind={kind}>
@@ -70,6 +203,96 @@ function AppLayout() {
 
         <div className="app-header-right">
           <span className="app-role-pill">{ROLE_PILL[user.role]}</span>
+
+          <div className="bell">
+            {bellOpen && (
+              <button
+                className="account-backdrop"
+                aria-label="Close notifications"
+                onClick={() => setBellOpen(false)}
+              />
+            )}
+            <button
+              className="icon-button bell-button"
+              aria-label="Notifications"
+              aria-expanded={bellOpen}
+              onClick={toggleBell}
+            >
+              <BellIcon />
+              {hasAlerts && <span className="bell-dot" />}
+            </button>
+            {bellOpen && (
+              <div className="bell-panel" role="dialog" aria-label="Notifications">
+                <div className="bell-head">
+                  <b>Notifications</b>
+                </div>
+
+                {kind === 'admin' ? (
+                  <>
+                    {attention.length > 0 && (
+                      <>
+                        <div className="bell-group">NEEDS ATTENTION</div>
+                        {attention.map(([, text, path]) => (
+                          <div
+                            key={path}
+                            className="bell-row"
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => openTarget(path)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') openTarget(path)
+                            }}
+                          >
+                            <span className="bell-bullet" style={{ background: '#E5A12B' }} />
+                            <div>{text}</div>
+                          </div>
+                        ))}
+                      </>
+                    )}
+                    <div className="bell-group">RECENT</div>
+                    {activity.map((item) => (
+                      <div
+                        key={item.id}
+                        className="bell-row"
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => openTarget(activityTarget(item.text))}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') openTarget(activityTarget(item.text))
+                        }}
+                      >
+                        <span
+                          className="bell-bullet"
+                          style={{ background: activityColor(item.text) }}
+                        />
+                        <div>
+                          {item.text}
+                          <small>{timeAgo(item.at)}</small>
+                        </div>
+                      </div>
+                    ))}
+                    {activity.length === 0 && <div className="bell-row">No recent activity.</div>}
+                  </>
+                ) : (
+                  <>
+                    <div className="bell-group">RECENT</div>
+                    {alerts.messages > 0 ? (
+                      <div className="bell-row">
+                        <span className="bell-bullet" style={{ background: '#D92B2B' }} />
+                        <div>
+                          {plural(alerts.messages, 'unread message', 'unread messages')} from the
+                          Admin. Open the chat button to read.
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="bell-row">No notifications yet.</div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+
           <div className="account">
             {menuOpen && (
               <button
@@ -82,7 +305,7 @@ function AppLayout() {
               className="icon-button"
               aria-label="Account menu"
               aria-expanded={menuOpen}
-              onClick={() => setMenuOpen(!menuOpen)}
+              onClick={toggleMenu}
             >
               {user.photo ? (
                 <img className="icon-photo" src={user.photo} alt="" />
@@ -146,6 +369,9 @@ function AppLayout() {
                       <Icon name={item.icon} />
                     </span>
                     <span className="sidebar-text">{item.label}</span>
+                    {kind === 'admin' && item.to === messagesPath && alerts.messages > 0 && (
+                      <span className="sidebar-badge">{alerts.messages}</span>
+                    )}
                   </NavLink>
                 ))}
               </div>
@@ -178,6 +404,13 @@ function AppLayout() {
         )}
 
         <main className="app-main">
+          {crumb && (
+            <div className="sw-crumb">
+              {ROLE_LABELS[kind]}
+              <span>/</span>
+              <b>{crumb}</b>
+            </div>
+          )}
           <Outlet />
           {user.role !== 'admin' && <ChatWidget />}
         </main>

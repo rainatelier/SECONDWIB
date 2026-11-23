@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import Icon from '../../components/Icon'
-import ResourceOverview from '../../components/ui/ResourceOverview'
 import {
   CategoryBars,
   StatusDonut,
@@ -9,78 +9,127 @@ import {
 import { api } from '../../services/api'
 import { formatTime, timeAgo } from '../../utils/format'
 import './Dashboard.css'
+import './DashboardDesign.css'
 
 const RANGES = [
-  ['7d', 'Last 7 days'],
-  ['30d', 'Last 30 days'],
-  ['90d', 'Last 90 days'],
-  ['all', 'All time'],
+  ['7d', 'Last 7 days', 7],
+  ['30d', 'Last 30 days', 30],
+  ['90d', 'Last 90 days', 90],
+  ['all', 'All time', null],
 ]
 
 const URGENCY_COLORS = {
-  High: '#d92b2b',
-  Medium: '#e5a12b',
-  Low: '#2fa36b',
+  High: '#B3122B',
+  Medium: '#E5A12B',
+  Low: '#2FA36B',
+}
+
+const URGENCY_PILLS = {
+  High: 'high',
+  Medium: 'med',
+  Low: 'low',
+}
+
+const OFFER_PILLS = {
+  Pending: 'lt',
+  Accepted: 'ok',
+  Rejected: 'bad',
+}
+
+const NO_RESOURCES = {
+  donations: { received: 0, pending: 0, receivedCount: 0, pendingCount: 0 },
+  distributions: 0,
+  recentOffers: [],
 }
 
 const pct = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0)
+const peso = (amount) => `₱${Number(amount || 0).toLocaleString('en-PH')}`
 
 function deltaText(current, previous) {
   if (previous === null) return 'All time'
+  if (previous === 0) return current > 0 ? '▲ new this period' : 'No change vs previous period'
 
-  const diff = current - previous
-  if (diff > 0) return `▲ ${diff} vs previous period`
-  if (diff < 0) return `▼ ${Math.abs(diff)} vs previous period`
+  const change = Math.round(((current - previous) / previous) * 100)
+  if (change > 0) return `▲ ${change}% vs previous period`
+  if (change < 0) return `▼ ${Math.abs(change)}% vs previous period`
   return 'No change vs previous period'
+}
+
+function periodLabel(range) {
+  const [, name, days] = RANGES.find((item) => item[0] === range)
+  if (!days) return name
+
+  const to = new Date()
+  const from = new Date(to.getFullYear(), to.getMonth(), to.getDate() - (days - 1))
+  const format = (date) =>
+    date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+
+  return `${name} · ${format(from)} – ${format(to)}`
+}
+
+function shortDate(value) {
+  if (!value) return ''
+  const text = String(value)
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(text)
+    ? new Date(`${text}T00:00:00`)
+    : new Date(`${text.replace(' ', 'T')}${/[Z+]/.test(text) ? '' : 'Z'}`)
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}
+
+function activityColor(text) {
+  if (/accepted|resolved/i.test(text)) return '#2FA36B'
+  if (/money|donation/i.test(text)) return '#D92B2B'
+  if (/rejected|declined/i.test(text)) return '#B3122B'
+  return '#3B82C4'
+}
+
+function Gauge({ value }) {
+  const radius = 52
+  const circumference = 2 * Math.PI * radius
+  const filled = circumference * value
+
+  return (
+    <svg viewBox="0 0 140 140" role="img" aria-label={`Resolution rate ${Math.round(value * 100)} percent`}>
+      <circle cx="70" cy="70" r={radius} fill="none" stroke="#EBDCDB" strokeWidth="14" />
+      <circle
+        cx="70"
+        cy="70"
+        r={radius}
+        fill="none"
+        stroke="#2FA36B"
+        strokeWidth="14"
+        strokeLinecap="round"
+        strokeDasharray={`${filled.toFixed(2)} ${(circumference - filled).toFixed(2)}`}
+        transform="rotate(-90 70 70)"
+      />
+      <text x="70" y="78" textAnchor="middle" fontSize="28" fontWeight="700" fill="#3A0A0E">
+        {Math.round(value * 100)}%
+      </text>
+    </svg>
+  )
 }
 
 function KpiCard({ tone, label, value, note, icon }) {
   return (
-    <div className={`kpi kpi-${tone}`}>
-      <div className="kpi-head">
-        <span>{label}</span>
-        <span className="kpi-icon">
-          <Icon name={icon} />
-        </span>
+    <div className={`k ${tone}`}>
+      <div className="t">{label}</div>
+      <div className="ci">
+        <Icon name={icon} />
       </div>
-      <b>{value}</b>
-      <small>{note}</small>
+      <div className="n">{value}</div>
+      <span className="sp">{note}</span>
     </div>
   )
 }
 
-function BarList({ rows, empty }) {
-  const max = Math.max(1, ...rows.map((row) => row.value))
-
-  if (!rows.some((row) => row.value)) {
-    return <div className="empty">{empty}</div>
-  }
-
-  return (
-    <ul className="bar-list">
-      {rows.map((row) => (
-        <li key={row.label}>
-          <div className="bar-label">
-            <span>{row.label}</span>
-            <b>{row.value}</b>
-          </div>
-          <div className="bar-track">
-            <span
-              style={{
-                width: `${(row.value / max) * 100}%`,
-                background: row.color ?? 'var(--maroon)',
-              }}
-            />
-          </div>
-        </li>
-      ))}
-    </ul>
-  )
+function Empty({ children }) {
+  return <div className="nod">{children}</div>
 }
 
 function Dashboard() {
   const [range, setRange] = useState('30d')
   const [result, setResult] = useState({ range: null, data: null, error: '' })
+  const [resources, setResources] = useState(null)
 
   useEffect(() => {
     let ignore = false
@@ -99,23 +148,43 @@ function Dashboard() {
     }
   }, [range])
 
+  useEffect(() => {
+    let ignore = false
+
+    api
+      .get('/dashboard/resources')
+      .then((data) => {
+        if (!ignore) setResources(data)
+      })
+      .catch(() => {})
+
+    return () => {
+      ignore = true
+    }
+  }, [])
+
   const loading = result.range !== range
   const { data, error } = result
+  const res = resources ?? NO_RESOURCES
+  const offers = res.recentOffers.slice(0, 3)
 
   return (
-    <>
-      <div className="admin-top">
+    <div className="dx">
+      <div className="top">
         <div>
-          <h1 className="page-title">Dashboard</h1>
-          <p className="page-sub">
-            Overview of needs and recovery progress
+          <h1 className="pt">Dashboard</h1>
+          <p className="ps">
+            Overview of needs, donations and recovery progress
             {data && ` · updated ${formatTime(data.generatedAt)}`}
           </p>
         </div>
+        <Link className="btn" to="/admin/inventory">
+          Open Inventory →
+        </Link>
       </div>
 
-      <div className="period-bar">
-        <div className="segment" role="group" aria-label="Period">
+      <div className="pbar">
+        <div className="seg" role="group" aria-label="Date range">
           {RANGES.map(([key, name]) => (
             <button
               key={key}
@@ -127,6 +196,7 @@ function Dashboard() {
             </button>
           ))}
         </div>
+        <span className="pl2">{periodLabel(range)}</span>
       </div>
 
       {error && (
@@ -134,12 +204,33 @@ function Dashboard() {
           {error}
         </div>
       )}
-      {!data && !error && <p className="page-sub">Loading…</p>}
+      {!data && !error && <p className="ps">Loading…</p>}
 
       {data && (
-        <div className={loading ? 'dash-grid is-loading' : 'dash-grid'}>
-          <div className="dash-main">
-            <div className="kpi-grid">
+        <div className={loading ? 'dg is-loading' : 'dg'}>
+          <div>
+            <div className="kz">
+              <div className="k big">
+                <div className="t">Donations Received</div>
+                <div className="ci">
+                  <Icon name="banknote" />
+                </div>
+                <div className="n">{peso(res.donations.received)}</div>
+                <span className="sp">{res.donations.receivedCount} transactions</span>
+                <hr />
+                <div className="two">
+                  <div>
+                    <small>Pending confirmation</small>
+                    <b>{peso(res.donations.pending)}</b>
+                    <span className="sp">{res.donations.pendingCount} to confirm</span>
+                  </div>
+                  <div>
+                    <small>Goods distributed</small>
+                    <b>{res.distributions}</b>
+                    <span className="sp">from inventory</span>
+                  </div>
+                </div>
+              </div>
               <KpiCard
                 tone="blue"
                 label="Total Reported"
@@ -170,22 +261,20 @@ function Dashboard() {
               />
             </div>
 
-            <ResourceOverview />   
-            
-            <div className="chart-row">
-              <section className="card">
-                <div className="card-head">
+            <div className="r2">
+              <div className="cd">
+                <div className="hd">
                   <h3>Reported vs. Resolved Cases</h3>
                 </div>
                 {data.kpis.reported ? (
                   <CategoryBars data={data.byCategory} />
                 ) : (
-                  <div className="empty">No reports in this period.</div>
+                  <Empty>No reports in this period.</Empty>
                 )}
-              </section>
+              </div>
 
-              <section className="card">
-                <div className="card-head">
+              <div className="cd">
+                <div className="hd">
                   <h3>Case Status Distribution</h3>
                 </div>
                 {data.kpis.reported ? (
@@ -198,74 +287,159 @@ function Dashboard() {
                     ]}
                   />
                 ) : (
-                  <div className="empty">No reports in this period.</div>
+                  <Empty>No reports in this period.</Empty>
                 )}
-              </section>
+              </div>
             </div>
 
-            <section className="card">
-              <div className="card-head">
+            <div className="cd">
+              <div className="hd">
                 <h3>Report Trends</h3>
-                <span className="card-note">Reported and resolved</span>
+                <span className="sm2">Reported and resolved</span>
               </div>
               {data.trend.some((item) => item.reported || item.resolved) ? (
                 <TrendLine data={data.trend} />
               ) : (
-                <div className="empty">No activity in this period.</div>
+                <Empty>No activity in this period.</Empty>
               )}
-            </section>
+            </div>
+
+            <div className="cd">
+              <div className="hd">
+                <h3>Recent Offer</h3>
+                <span className="hd-actions">
+                  <Link className="btn lt sm" to="/admin/inventory">
+                    Inventory
+                  </Link>
+                  <Link className="ib" to="/admin/offers" aria-label="Open Recent Offer" title="Open Recent Offer">
+                    <svg className="i" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4" />
+                    </svg>
+                  </Link>
+                </span>
+              </div>
+              {offers.map((offer) => (
+                <div className="ofr" key={offer.id}>
+                  <b>
+                    {offer.quantity} {offer.unit} {offer.item}
+                  </b>
+                  <span className="m">
+                    {offer.anonymous
+                      ? 'Anonymous'
+                      : (offer.donorName ?? offer.donor_name ?? offer.donor ?? '')}
+                  </span>
+                  <span className="m">
+                    {shortDate(
+                      offer.createdAt ?? offer.created_at ?? offer.preferredDate ?? offer.preferred_date
+                    )}
+                  </span>
+                  <span>
+                    <span className={`pl ${OFFER_PILLS[offer.status] ?? 'lt'}`}>{offer.status}</span>
+                  </span>
+                </div>
+              ))}
+              {offers.length === 0 && <Empty>No offers yet.</Empty>}
+            </div>
           </div>
 
-          <aside className="dash-side">
-            <section className="card">
-              <div className="card-head">
-                <h3>Open needs by urgency</h3>
+          <div>
+            <div className="cd">
+              <div className="hd">
+                <h3>Resolution Rate</h3>
               </div>
-              <BarList
-                empty="No open needs."
-                rows={data.urgency.map((item) => ({
-                  label: item.level,
-                  value: item.value,
-                  color: URGENCY_COLORS[item.level],
-                }))}
-              />
-            </section>
+              <div className="gau">
+                <Gauge value={data.kpis.reported ? data.kpis.resolved / data.kpis.reported : 0} />
+                <div className="gi">
+                  <div>
+                    <b>{data.kpis.resolved}</b> of <b>{data.kpis.reported}</b> cases resolved
+                  </div>
+                  <div>{deltaText(data.kpis.reported, data.kpis.previousReported)}</div>
+                </div>
+              </div>
+            </div>
 
-            <section className="card">
-              <div className="card-head">
-                <h3>Top communities</h3>
-                <span className="card-note">By reported needs</span>
+            <div className="cd">
+              <div className="hd">
+                <h3>Open Cases by Urgency</h3>
               </div>
-              <BarList
-                empty="No reports in this period."
-                rows={data.topAreas.map((item) => ({
-                  label: item.barangay,
-                  value: item.value,
-                }))}
-              />
-            </section>
-
-            <section className="card">
-              <div className="card-head">
-                <h3>Recent activity</h3>
-              </div>
-              {data.activity.length ? (
-                <ul className="activity">
-                  {data.activity.map((item) => (
-                    <li key={item.id}>
-                      <p>{item.text}</p>
-                      <small>{timeAgo(item.at)}</small>
-                    </li>
-                  ))}
-                </ul>
+              {data.urgency.some((item) => item.value) ? (
+                (() => {
+                  const max = Math.max(1, ...data.urgency.map((item) => item.value))
+                  return data.urgency.map((item) => (
+                    <div className="hb" key={item.level}>
+                      <span>
+                        <span className={`pl ${URGENCY_PILLS[item.level]}`}>{item.level}</span>
+                      </span>
+                      <div className="bar">
+                        <i
+                          style={{
+                            width: `${(item.value / max) * 100}%`,
+                            background: URGENCY_COLORS[item.level],
+                          }}
+                        />
+                      </div>
+                      <b>{item.value}</b>
+                    </div>
+                  ))
+                })()
               ) : (
-                <div className="empty">No activity yet.</div>
+                <Empty>No open cases.</Empty>
               )}
-            </section>
-          </aside>
+            </div>
+
+            <div className="cd">
+              <div className="hd">
+                <h3>Recent Activity</h3>
+                <svg className="i" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                </svg>
+              </div>
+              {data.activity.slice(0, 6).map((item) => (
+                <div className="act" key={item.id}>
+                  <span className="d" style={{ background: activityColor(item.text) }} />
+                  <div>
+                    {item.text}
+                    <small>{timeAgo(item.at)}</small>
+                  </div>
+                </div>
+              ))}
+              {data.activity.length === 0 && <Empty>No activity yet.</Empty>}
+            </div>
+
+            <div className="cd">
+              <div className="hd">
+                <h3>Top Communities</h3>
+                <span className="sm2">By reported needs</span>
+              </div>
+              {data.topAreas.length ? (
+                (() => {
+                  const max = Math.max(1, ...data.topAreas.map((item) => item.value))
+                  return data.topAreas.map((item, index) => (
+                    <div className="hb" key={item.barangay}>
+                      <span className="nm">
+                        <em className="rk">{index + 1}</em>
+                        {item.barangay}
+                      </span>
+                      <div className="bar">
+                        <i
+                          style={{
+                            width: `${(item.value / max) * 100}%`,
+                            background: index ? '#D92B2B' : '#3A0A0E',
+                          }}
+                        />
+                      </div>
+                      <b>{item.value}</b>
+                    </div>
+                  ))
+                })()
+              ) : (
+                <Empty>No reports in this period.</Empty>
+              )}
+            </div>
+          </div>
         </div>
       )}
-    </>
+    </div>
   )
 }
 

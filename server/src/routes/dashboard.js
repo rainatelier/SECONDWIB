@@ -24,11 +24,19 @@ router.get('/resources', (req, res) => {
       .filter((donation) => donation.status === status)
       .reduce((sum, donation) => sum + donation.amount, 0)
 
+  const donationCount = (status) =>
+    donations.filter((donation) => donation.status === status).length
+
   const offerCount = (status) =>
     offers.filter((offer) => offer.status === status).length
 
   res.json({
-    donations: { received: total('Received'), pending: total('Pending') },
+    donations: {
+      received: total('Received'),
+      pending: total('Pending'),
+      receivedCount: donationCount('Received'),
+      pendingCount: donationCount('Pending'),
+    },
     offers: {
       total: offers.length,
       pending: offerCount('Pending'),
