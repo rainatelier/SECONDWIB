@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import Pill from '../../components/ui/Pill'
 import StatCard from '../../components/ui/StatCard'
+import AnnouncementsHome from '../../components/announcements/AnnouncementsHome'
 import AnnouncementFeed from '../../components/ui/AnnouncementFeed'
 import { useAuth } from '../../hooks/useAuth'
 import { useMyOffers } from '../../hooks/useMyOffers'
@@ -21,6 +22,7 @@ function VolunteerHome() {
             {getGreeting()}, {firstName}!
           </h1>
           <p className="page-sub">Here is the latest from the Second Wave team.</p>
+          <AnnouncementsHome mode="vol" />
         </div>
         <Link className="btn" to="/volunteer/offer-items">
           Offer items

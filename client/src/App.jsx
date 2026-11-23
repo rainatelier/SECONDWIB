@@ -22,6 +22,7 @@ import AppLayout from './components/layout/AppLayout'
 import LoginModal from './components/auth/LoginModal'
 import SignUpModal from './components/auth/SignUpModal'
 import VerifyModal from './components/auth/VerifyModal'
+import CommunityAnnouncements from './pages/community/CommunityAnnouncements'
 import { NAV } from './config/navigation'
 import { HOME_PATH } from './config/roles'
 
@@ -100,6 +101,7 @@ function App() {
           }
         >
           <Route path="/community/profile" element={<Profile />} />
+          <Route path="/community/announcements" element={<CommunityAnnouncements />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

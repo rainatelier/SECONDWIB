@@ -18,7 +18,7 @@ SECOND WAVE is a web-based platform that supports communities during the recover
 
 ## Features
 
-Status as of November 20, 2026.
+Status as of November 23, 2026.
 
 | Feature | Status |
 |---|---|
@@ -36,7 +36,8 @@ Status as of November 20, 2026.
 | Money Donation (record and confirm only) | Done (dashboard total is planned) |
 | Coordination and distribution (assign inventory to needs, stock is deducted) | Done |
 | Location-based map tracker (schematic map of 12 barangays) | Done |
-| Announcements, Messages, Programs, Activities | Planned |
+| Announcements (posts with photos, pinned banner, drafts, likes, scheduled donations and events, Join and Remind me) | Done |
+| Messages, Programs, Activities | Planned |
 | Real email delivery and Forgot password | Planned |
 
 ## Scope and limitations
@@ -141,6 +142,7 @@ Additional test accounts: `greencross` (organization awaiting approval), `pedro`
 | Dashboard | `GET /api/dashboard?range=7d\|30d\|90d\|all` (admin) |
 | Donations | `POST /api/donations`, `GET /api/donations/mine`, `GET /api/donations` (admin), `PATCH /api/donations/:id/decision`, `POST /api/donations/receive-all` |
 | Distributions | `GET /api/distributions` (admin), `POST /api/distributions` (admin) |
+| Announcements | `GET/POST /api/announcements/posts`, `PATCH/DELETE /api/announcements/posts/:id`, `POST /api/announcements/posts/:id/like`, `GET/POST /api/announcements/events`, `DELETE /api/announcements/events/:id`, `GET /api/announcements/events/joined`, `POST /api/announcements/events/:id/join`, `POST /api/announcements/events/:id/remind` |
 
 ## Team
 

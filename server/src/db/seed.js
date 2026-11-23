@@ -1,3 +1,4 @@
+import { seedAnnouncements } from './announcements.js'
 import bcrypt from 'bcryptjs'
 import db from './index.js'
 import { seedResources } from './seedResources.js'
@@ -170,6 +171,7 @@ try {
     })
   })
   seedResources(ids)
+  seedAnnouncements(ids)
 
   db.exec('COMMIT')
 } catch (error) {
