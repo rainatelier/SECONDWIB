@@ -39,7 +39,7 @@ Status as of November 23, 2026.
 | Announcements (posts with photos, pinned banner, drafts, likes, scheduled donations and events, Join and Remind me) | Done |
 | Programs (community, join and leave with slot limits) | Done |
 | My Activities (volunteer calendar of joined events) | Done |
-| Messages | Planned |
+| Messages | Planned | ng | Messages (admin inbox and member chat widget) | Done |
 | Real email delivery and Forgot password | Planned |
 
 ## Scope and limitations
@@ -146,6 +146,7 @@ Additional test accounts: `greencross` (organization awaiting approval), `pedro`
 | Distributions | `GET /api/distributions` (admin), `POST /api/distributions` (admin) |
 | Announcements | `GET/POST /api/announcements/posts`, `PATCH/DELETE /api/announcements/posts/:id`, `POST /api/announcements/posts/:id/like`, `GET/POST /api/announcements/events`, `DELETE /api/announcements/events/:id`, `GET /api/announcements/events/joined`, `POST /api/announcements/events/:id/join`, `POST /api/announcements/events/:id/remind` |
 | Programs | `GET /api/programs`, `POST /api/programs/:id/join` |
+| Messages | `GET /api/messages/unread`, `GET /api/messages/threads`, `GET/POST /api/messages/threads/:userId`, `POST /api/messages/threads/:userId/read`, `GET/POST /api/messages/mine`, `POST /api/messages/mine/read` |
 
 ## Team
 

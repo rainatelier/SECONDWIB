@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs'
 import db from './index.js'
 import { seedResources } from './seedResources.js'
 import { seedPrograms } from './programs.js'
+import { seedMessages } from './messages.js'
 
 const users = [
   {
@@ -174,6 +175,7 @@ try {
   seedResources(ids)
   seedAnnouncements(ids)
   seedPrograms(ids)
+  seedMessages(ids)
 
   db.exec('COMMIT')
 } catch (error) {

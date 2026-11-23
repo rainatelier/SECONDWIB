@@ -25,6 +25,7 @@ import VerifyModal from './components/auth/VerifyModal'
 import CommunityAnnouncements from './pages/community/CommunityAnnouncements'
 import MyActivities from './pages/volunteer/MyActivities'
 import Programs from './pages/community/Programs'
+import Messages from './pages/admin/Messages'
 import { NAV } from './config/navigation'
 import { HOME_PATH } from './config/roles'
 
@@ -50,6 +51,7 @@ const PAGES = {
   '/community/offer-goods': <OfferGoods />,
   '/volunteer/activities': <MyActivities />,
   '/community/programs': <Programs />,
+  '/admin/messages': <Messages />,
 }
 
 function App() {

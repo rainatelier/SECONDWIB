@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import Logo from '../Logo'
 import Icon from '../Icon'
+import ChatWidget from '../chat/ChatWidget'
 import { useAuth } from '../../hooks/useAuth'
 import { NAV } from '../../config/navigation'
 import { ROLE_PILL, roleKind } from '../../config/roles'
@@ -178,6 +179,7 @@ function AppLayout() {
 
         <main className="app-main">
           <Outlet />
+          {user.role !== 'admin' && <ChatWidget />}
         </main>
       </div>
     </div>
