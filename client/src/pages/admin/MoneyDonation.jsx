@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react'
 import Icon from '../../components/Icon'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
-import Pill from '../../components/ui/Pill'
-import StatCard from '../../components/ui/StatCard'
+import {
+  AdminPage,
+  Avatar,
+  StatGrid,
+  StatusPill,
+} from '../../components/ui/AdminKit'
 import { api } from '../../services/api'
 import { downloadCsv } from '../../utils/csv'
 import { formatDate, peso } from '../../utils/format'
@@ -110,168 +114,144 @@ function MoneyDonation() {
   }[confirm.all ? 'all' : confirm.decision]
 
   return (
-    <>
-      <div className="admin-top">
-        <div>
-          <h1 className="page-title">Money Donation</h1>
-          <p className="page-sub">
-            Confirm monetary donations once the funds are received.
-          </p>
-        </div>
-        <button className="export-button" onClick={exportCsv}>
+    <AdminPage
+      title="Money Donation"
+      subtitle="Confirm monetary donations once the funds are received."
+      actions={
+        <button className="xb" onClick={exportCsv}>
           <Icon name="download" />
           Export CSV
         </button>
-      </div>
-
-      <div className="stat-grid">
-        <StatCard label="Money Received" value={peso(sum(received))} icon="banknote" />
-        <StatCard
-          label="Awaiting Confirmation"
-          value={peso(sum(pending))}
-          icon="clock"
-          tone="t2"
-        />
-        <StatCard label="Donors" value={donors} icon="users" tone="t3" />
-      </div>
+      }
+    >
+      <StatGrid
+        items={[
+          ['Money Received', peso(sum(received)), 'banknote'],
+          ['Awaiting Confirmation', peso(sum(pending)), 'clock', 't2'],
+          ['Donors', donors, 'users', 't4'],
+        ]}
+      />
 
       {error && (
-        <div className="form-error list-error" role="alert">
+        <div className="msg err" role="alert">
           {error}
         </div>
       )}
       {notice && (
-        <div className="form-success list-error" role="status">
+        <div className="msg ok" role="status">
           {notice}
         </div>
       )}
 
-      <div className="money-grid">
-        <div className="table-card">
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Donor</th>
-                  <th>Amount</th>
-                  <th>Method / Ref</th>
-                  <th>Date</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {donations.map((item) => (
-                  <tr key={item.id}>
-                    <td>
+      <div className="mg">
+        <div className="xc">
+          <table className="xtb" style={{ minWidth: 640 }}>
+            <thead>
+              <tr>
+                <th>Donor</th>
+                <th>Amount</th>
+                <th>Method / Ref</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {donations.map((item) => (
+                <tr key={item.id}>
+                  <td>
+                    <div className="cl">
+                      <Avatar name={item.donor} />
                       <b>{item.donor}</b>
-                    </td>
-                    <td>
-                      <b>{peso(item.amount)}</b>
-                    </td>
-                    <td>
-                      <b>{item.method}</b>
-                      <small>{item.reference}</small>
-                    </td>
-                    <td className="muted-cell">{formatDate(item.createdAt)}</td>
-                    <td>
-                      <Pill value={item.status} />
-                    </td>
-                    <td className="action-cell">
-                      {item.status === 'Pending' ? (
-                        <>
-                          <button
-                            className="row-button ok"
-                            onClick={() =>
-                              setConfirm({ donation: item, decision: 'receive' })
-                            }
-                          >
-                            Received
-                          </button>{' '}
-                          <button
-                            className="link-button"
-                            onClick={() =>
-                              setConfirm({ donation: item, decision: 'reject' })
-                            }
-                          >
-                            Reject
-                          </button>
-                        </>
-                      ) : (
+                    </div>
+                  </td>
+                  <td>
+                    <b>{peso(item.amount)}</b>
+                  </td>
+                  <td>
+                    <b>{item.method}</b>
+                    <small className="sub">{item.reference}</small>
+                  </td>
+                  <td style={{ color: 'var(--muted)' }}>{formatDate(item.createdAt)}</td>
+                  <td>
+                    <StatusPill value={item.status} />
+                  </td>
+                  <td className="act">
+                    {item.status === 'Pending' ? (
+                      <>
                         <button
-                          className="link-button"
-                          onClick={() => setConfirm({ donation: item, decision: 'undo' })}
+                          className="rdb"
+                          onClick={() => setConfirm({ donation: item, decision: 'receive' })}
                         >
-                          Undo
+                          <Icon name="check" />
+                          Received
+                        </button>{' '}
+                        <button
+                          className="lnk2"
+                          onClick={() => setConfirm({ donation: item, decision: 'reject' })}
+                        >
+                          Reject
                         </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      </>
+                    ) : (
+                      <button
+                        className="lnk2"
+                        onClick={() => setConfirm({ donation: item, decision: 'undo' })}
+                      >
+                        Undo
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
 
-          {loading && <div className="empty">Loading…</div>}
+          {loading && <div className="xe">Loading…</div>}
           {!loading && !donations.length && (
-            <div className="empty">
+            <div className="xe">
               <b>No donations yet</b>
               Donations recorded by volunteers will appear here.
             </div>
           )}
 
-          <div className="table-foot">
+          <div className="xf">
             <span>
               {donations.length} donations · {peso(sum(donations))} total
             </span>
-            <span>Newest first</span>
+            <span>Newest activity first</span>
           </div>
         </div>
 
-        <div className="money-side">
-          <section className="card">
-            <div className="card-head">
-              <h3>By payment method</h3>
-            </div>
-            {methods.length ? (
-              <ul className="bar-list">
-                {methods.map(([method, total]) => (
-                  <li key={method}>
-                    <div className="bar-label">
-                      <span>{method}</span>
-                      <b>{peso(total)}</b>
-                    </div>
-                    <div className="bar-track">
-                      <span
-                        style={{
-                          width: `${Math.max(3, Math.round((total / liveTotal) * 100))}%`,
-                          background: 'var(--maroon)',
-                        }}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="empty">No donations yet.</div>
-            )}
-          </section>
+        <div className="side">
+          <div className="mpay">
+            <h3>By payment method</h3>
+            <p>Share of all donations logged.</p>
+            {methods.map(([method, total]) => (
+              <div key={method}>
+                <div className="r">
+                  <span>{method}</span>
+                  <span>{peso(total)}</span>
+                </div>
+                <div className="bar">
+                  <s style={{ width: `${Math.max(3, Math.round((total / liveTotal) * 100))}%` }} />
+                </div>
+              </div>
+            ))}
+            {!methods.length && <p>No donations yet.</p>}
+          </div>
 
-          <section className="card wait-card">
+          <div className="mwait">
             <h3>Waiting on your check</h3>
             <b>{peso(sum(pending))}</b>
             <p>
-              {pending.length} donation{pending.length === 1 ? ' is' : 's are'} waiting
-              for you to check the bank or e-wallet record.
+              {pending.length} donation{pending.length === 1 ? ' is' : 's are'} waiting for you to
+              check the bank or e-wallet record.
             </p>
-            <button
-              className="btn dark"
-              disabled={!pending.length}
-              onClick={() => setConfirm({ all: true })}
-            >
+            <button disabled={!pending.length} onClick={() => setConfirm({ all: true })}>
               Confirm all as received
             </button>
-          </section>
+          </div>
         </div>
       </div>
 
@@ -285,7 +265,7 @@ function MoneyDonation() {
         onConfirm={handleConfirm}
         onCancel={() => setConfirm(null)}
       />
-    </>
+    </AdminPage>
   )
 }
 

@@ -2,8 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from '../../components/Icon'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
-import Pill from '../../components/ui/Pill'
-import StatCard from '../../components/ui/StatCard'
+import {
+  AdminPage,
+  Avatar,
+  CategoryIcon,
+  HelpIcon,
+  StatGrid,
+  StatusPill,
+} from '../../components/ui/AdminKit'
 import { api } from '../../services/api'
 import { formatDate } from '../../utils/format'
 import './RecentOffer.css'
@@ -97,35 +103,27 @@ function RecentOffer() {
   }[confirm.decision]
 
   return (
-    <>
-      <div className="admin-top">
-        <div>
-          <h1 className="page-title">Recent Offer</h1>
-          <p className="page-sub">
-            Donated products waiting for review. Accepting adds the item to
-            Inventory.
-          </p>
-        </div>
-        <Link className="export-button" to="/admin/inventory">
+    <AdminPage
+      title="Recent Offer"
+      subtitle="Donated products waiting for review. Accepting adds the item to Inventory."
+      actions={
+        <Link className="xb" to="/admin/inventory">
           <Icon name="list" />
           Inventory
         </Link>
-      </div>
+      }
+    >
+      <StatGrid
+        items={[
+          ['Total Offers', offers.length, 'package'],
+          ['Awaiting Review', count('Pending'), 'clock', 't2'],
+          ['Accepted', count('Accepted'), 'check', 't3'],
+          ['Rejected', count('Rejected'), 'circleX', 't1'],
+        ]}
+      />
 
-      <div className="stat-grid">
-        <StatCard label="Total Offers" value={offers.length} icon="package" />
-        <StatCard
-          label="Awaiting Review"
-          value={count('Pending')}
-          icon="clock"
-          tone="t2"
-        />
-        <StatCard label="Accepted" value={count('Accepted')} icon="check" tone="t3" />
-        <StatCard label="Rejected" value={count('Rejected')} icon="circleX" tone="t1" />
-      </div>
-
-      <div className="offer-tabs">
-        <div className="tabs" role="tablist">
+      <div className="rb">
+        <div className="tabs2" role="tablist">
           {TABS.map(([value, label]) => (
             <button
               key={label}
@@ -139,91 +137,99 @@ function RecentOffer() {
             </button>
           ))}
         </div>
-        <span className="tab-note">Accepted items go straight to Inventory</span>
+        <span className="nt">
+          <HelpIcon />
+          Accepted items go straight to Inventory
+        </span>
       </div>
 
       {error && (
-        <div className="form-error list-error" role="alert">
+        <div className="msg err" role="alert">
           {error}
         </div>
       )}
       {notice && (
-        <div className="form-success list-error" role="status">
+        <div className="msg ok" role="status">
           {notice}
         </div>
       )}
 
-      <div className="table-card">
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Item</th>
-                <th>Category</th>
-                <th>Donor</th>
-                <th>Date</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((offer) => (
-                <tr key={offer.id}>
-                  <td>
-                    <b>
-                      {offer.quantity} {offer.unit}
-                    </b>
-                    <small>{offer.item}</small>
-                  </td>
-                  <td className="muted-cell">{offer.category}</td>
-                  <td>{offer.donor}</td>
-                  <td className="muted-cell">{formatDate(offer.createdAt)}</td>
-                  <td>
-                    <Pill value={offer.status} />
-                    {offer.reason && <small>{offer.reason}</small>}
-                  </td>
-                  <td className="action-cell">
-                    {offer.status === 'Pending' ? (
-                      <>
-                        <button
-                          className="round-button yes"
-                          aria-label={`Accept ${offer.item}`}
-                          onClick={() => openConfirm(offer, 'accept')}
-                        >
-                          <Icon name="check" />
-                        </button>
-                        <button
-                          className="round-button no"
-                          aria-label={`Reject ${offer.item}`}
-                          onClick={() => openConfirm(offer, 'reject')}
-                        >
-                          <Icon name="circleX" />
-                        </button>
-                      </>
-                    ) : (
+      <div className="xc">
+        <table className="xtb">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Donor</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {visible.map((offer) => (
+              <tr key={offer.id}>
+                <td>
+                  <div className="cl">
+                    <CategoryIcon name={offer.category} />
+                    <div>
+                      <b>
+                        {offer.quantity} {offer.unit}
+                      </b>
+                      <small>{offer.item}</small>
+                    </div>
+                  </div>
+                </td>
+                <td style={{ color: 'var(--muted)' }}>{offer.category}</td>
+                <td>
+                  <div className="cl">
+                    <Avatar name={offer.donor} />
+                    {offer.donor}
+                  </div>
+                </td>
+                <td style={{ color: 'var(--muted)' }}>{formatDate(offer.createdAt)}</td>
+                <td>
+                  <StatusPill value={offer.status} grey={offer.status === 'Pending'} />
+                  {offer.reason && <small className="sub">{offer.reason}</small>}
+                </td>
+                <td className="act">
+                  {offer.status === 'Pending' ? (
+                    <>
                       <button
-                        className="link-button"
-                        onClick={() => openConfirm(offer, 'undo')}
+                        className="rcb y"
+                        aria-label={`Accept ${offer.item}`}
+                        onClick={() => openConfirm(offer, 'accept')}
                       >
-                        Undo
+                        <Icon name="check" />
                       </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                      <button
+                        className="rcb n"
+                        aria-label={`Reject ${offer.item}`}
+                        onClick={() => openConfirm(offer, 'reject')}
+                      >
+                        <Icon name="circleX" />
+                      </button>
+                    </>
+                  ) : (
+                    <button className="lnk2" onClick={() => openConfirm(offer, 'undo')}>
+                      Undo
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
-        {loading && <div className="empty">Loading…</div>}
+        {loading && <div className="xe">Loading…</div>}
         {!loading && !visible.length && (
-          <div className="empty">
+          <div className="xe">
             <b>No offers found</b>
             Offers from volunteers will appear here.
           </div>
         )}
 
-        <div className="table-foot">
+        <div className="xf">
           <span>
             Showing {visible.length} of {offers.length} offers
           </span>
@@ -254,7 +260,7 @@ function RecentOffer() {
           </div>
         )}
       </ConfirmDialog>
-    </>
+    </AdminPage>
   )
 }
 

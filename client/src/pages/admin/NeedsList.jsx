@@ -1,21 +1,19 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import Icon from '../../components/Icon'
-import Pill from '../../components/ui/Pill'
-import StatCard from '../../components/ui/StatCard'
+import {
+  AdminPage,
+  CategoryIcon,
+  SearchBox,
+  StatGrid,
+  StatusPill,
+} from '../../components/ui/AdminKit'
 import { api } from '../../services/api'
 import { BARANGAYS } from '../../data/barangays'
 import { STATUS_FLOW } from '../../config/needs'
 import { downloadCsv } from '../../utils/csv'
 import { formatDate } from '../../utils/format'
 import './NeedsList.css'
-
-const STATUS_CLASS = {
-  Reported: 'rep',
-  Verified: 'ver',
-  'In Progress': 'ip',
-  Resolved: 'res',
-}
 
 function NeedsList() {
   const [needs, setNeeds] = useState([])
@@ -39,6 +37,7 @@ function NeedsList() {
   const highOpen = open.filter((need) => need.urgency === 'High').length
   const peopleWaiting = open.reduce((sum, need) => sum + need.peopleAffected, 0)
   const resolved = needs.length - open.length
+  const mostPeople = Math.max(1, ...needs.map((need) => need.peopleAffected))
 
   const visible = needs.filter((need) => {
     const text = `${need.code} ${need.category} ${need.barangay}`.toLowerCase()
@@ -94,42 +93,31 @@ function NeedsList() {
   }
 
   return (
-    <>
-      <div className="admin-top">
-        <div>
-          <h1 className="page-title">Needs List</h1>
-          <p className="page-sub">
-            Reported community needs and their recovery status.
-          </p>
-        </div>
-        <button className="export-button" onClick={exportCsv}>
+    <AdminPage
+      title="Needs List"
+      subtitle="Reported community needs and their recovery status."
+      actions={
+        <button className="xb" onClick={exportCsv}>
           <Icon name="download" />
           Export CSV
         </button>
-      </div>
+      }
+    >
+      <StatGrid
+        items={[
+          ['Reported', needs.length, 'fileChart'],
+          ['High Urgency', highOpen, 'flag', 't1'],
+          ['People awaiting help', peopleWaiting, 'users', 't2'],
+          ['Resolved', resolved, 'circleCheck', 't3'],
+        ]}
+      />
 
-      <div className="stat-grid">
-        <StatCard label="Reported" value={needs.length} icon="fileChart" />
-        <StatCard label="High Urgency" value={highOpen} icon="flag" tone="t1" />
-        <StatCard
-          label="People awaiting help"
-          value={peopleWaiting}
-          icon="users"
-          tone="t2"
+      <div className="xt">
+        <SearchBox
+          value={query}
+          onChange={setQuery}
+          placeholder="Search by ID, need or barangay"
         />
-        <StatCard label="Resolved" value={resolved} icon="circleCheck" tone="t3" />
-      </div>
-
-      <div className="toolbar">
-        <div className="search-box">
-          <Icon name="search" />
-          <input
-            placeholder="Search by ID, need or barangay"
-            aria-label="Search needs"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </div>
         <select
           aria-label="Barangay"
           value={barangay}
@@ -153,76 +141,84 @@ function NeedsList() {
       </div>
 
       {error && (
-        <div className="form-error list-error" role="alert">
+        <div className="msg err" role="alert">
           {error}
         </div>
       )}
 
-      <div className="table-card">
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Need</th>
-                <th>Barangay</th>
-                <th>People</th>
-                <th>Urgency</th>
-                <th>Reported</th>
-                <th>Status</th>
+      <div className="xc">
+        <table className="xtb">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Need</th>
+              <th>Barangay</th>
+              <th>People</th>
+              <th>Urgency</th>
+              <th>Reported</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {visible.map((need) => (
+              <tr key={need.id}>
+                <td className="id">{need.code}</td>
+                <td>
+                  <div className="cl">
+                    <CategoryIcon name={need.category} />
+                    <div>
+                      <b>{need.category}</b>
+                      {need.landmark && <small>{need.landmark}</small>}
+                    </div>
+                  </div>
+                </td>
+                <td>{need.barangay}</td>
+                <td>
+                  <div className="pb2">
+                    <b>{need.peopleAffected}</b>
+                    <i>
+                      <s style={{ width: `${Math.round((need.peopleAffected / mostPeople) * 100)}%` }} />
+                    </i>
+                  </div>
+                </td>
+                <td>
+                  <StatusPill value={need.urgency} />
+                </td>
+                <td style={{ color: 'var(--muted)' }}>{formatDate(need.createdAt)}</td>
+                <td>
+                  <select
+                    className={`ssel ${need.status.replace(' ', '-')}`}
+                    aria-label={`Status of ${need.code}`}
+                    value={need.status}
+                    disabled={savingId === need.id}
+                    onChange={(event) => changeStatus(need, event.target.value)}
+                  >
+                    {STATUS_FLOW.map((name) => (
+                      <option key={name}>{name}</option>
+                    ))}
+                  </select>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {visible.map((need) => (
-                <tr key={need.id}>
-                  <td className="cell-id">{need.code}</td>
-                  <td>
-                    <b>{need.category}</b>
-                    {need.landmark && <small>{need.landmark}</small>}
-                  </td>
-                  <td>{need.barangay}</td>
-                  <td>{need.peopleAffected}</td>
-                  <td>
-                    <Pill value={need.urgency} />
-                  </td>
-                  <td>{formatDate(need.createdAt)}</td>
-                  <td>
-                    <select
-                      className={`status-select ${STATUS_CLASS[need.status]}`}
-                      aria-label={`Status of ${need.code}`}
-                      value={need.status}
-                      disabled={savingId === need.id}
-                      onChange={(event) => changeStatus(need, event.target.value)}
-                    >
-                      {STATUS_FLOW.map((name) => (
-                        <option key={name}>{name}</option>
-                      ))}
-                    </select>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </table>
 
+        {loading && <div className="xe">Loading…</div>}
         {!loading && !visible.length && (
-          <div className="empty">
+          <div className="xe">
             <b>{needs.length ? 'No needs match your filters' : 'No needs reported yet'}</b>
-            {needs.length
-              ? 'Try another search or filter.'
-              : 'Community reports will appear here.'}
+            {needs.length ? 'Try another search or filter.' : 'Community reports will appear here.'}
           </div>
         )}
-        {loading && <div className="empty">Loading…</div>}
 
-        <div className="table-foot">
+        <div className="xf">
           <span>
             Showing {visible.length} of {needs.length} needs
           </span>
-          <span>Newest first</span>
+          <span>Sorted by most recent ID</span>
         </div>
       </div>
-    </>
+    </AdminPage>
   )
 }
 

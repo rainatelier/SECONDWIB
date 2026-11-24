@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react'
-import Icon from '../../components/Icon'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
-import Pill from '../../components/ui/Pill'
-import StatCard from '../../components/ui/StatCard'
+import {
+  AdminPage,
+  Avatar,
+  SearchBox,
+  StatGrid,
+  StatusPill,
+} from '../../components/ui/AdminKit'
 import { useAuth } from '../../hooks/useAuth'
 import { api } from '../../services/api'
 import { formatDate } from '../../utils/format'
@@ -114,41 +118,19 @@ function Users() {
   }
 
   return (
-    <>
-      <div className="admin-top">
-        <div>
-          <h1 className="page-title">Users</h1>
-          <p className="page-sub">Manage accounts, roles and email verification.</p>
-        </div>
-      </div>
+    <AdminPage title="Users" subtitle="Manage accounts, roles and email verification.">
+      <StatGrid
+        items={[
+          ['Accounts', users.length, 'userCircle'],
+          ['Active', count('Active'), 'userCheck', 't3'],
+          ['Pending Approval', count('Pending'), 'clock', 't2'],
+          ['Suspended', count('Suspended'), 'lock', 't1'],
+        ]}
+      />
 
-      <div className="stat-grid">
-        <StatCard label="Accounts" value={users.length} icon="userCircle" />
-        <StatCard label="Active" value={count('Active')} icon="userCheck" tone="t3" />
-        <StatCard
-          label="Pending Approval"
-          value={count('Pending')}
-          icon="clock"
-          tone="t2"
-        />
-        <StatCard label="Suspended" value={count('Suspended')} icon="lock" tone="t1" />
-      </div>
-
-      <div className="toolbar">
-        <div className="search-box">
-          <Icon name="search" />
-          <input
-            placeholder="Search by name or email"
-            aria-label="Search users"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </div>
-        <select
-          aria-label="Role"
-          value={role}
-          onChange={(event) => setRole(event.target.value)}
-        >
+      <div className="xt">
+        <SearchBox value={query} onChange={setQuery} placeholder="Search by name or email" />
+        <select aria-label="Role" value={role} onChange={(event) => setRole(event.target.value)}>
           <option value="">All roles</option>
           {Object.entries(ROLE_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
@@ -169,140 +151,129 @@ function Users() {
       </div>
 
       {error && (
-        <div className="form-error list-error" role="alert">
+        <div className="msg err" role="alert">
           {error}
         </div>
       )}
       {notice && (
-        <div className="form-success list-error" role="status">
+        <div className="msg ok" role="status">
           {notice}
         </div>
       )}
 
-      <div className="table-card">
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>User</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Joined</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((item) => {
-                const isMe = item.id === me.id
+      <div className="xc">
+        <table className="xtb">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Joined</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {visible.map((item, index) => {
+              const isMe = item.id === me.id
 
-                return (
-                  <tr key={item.id}>
-                    <td className="user-cell">
-                      <b>{item.name}</b>
-                      <small>{item.email}</small>
-                      {!item.emailVerified && (
-                        <small className="unverified">Email not verified</small>
-                      )}
-                    </td>
-                    <td>
-                      <select
-                        className="role-select"
-                        aria-label={`Role of ${item.name}`}
-                        value={item.role}
-                        disabled={isMe}
-                        onChange={(event) => changeRole(item, event.target.value)}
+              return (
+                <tr key={item.id}>
+                  <td>
+                    <div className="cl">
+                      <Avatar name={item.name} index={index} />
+                      <div>
+                        <b>{item.name}</b>
+                        {isMe && <span className="ubadge">You</span>}
+                        <small>
+                          {item.email}
+                          {!item.emailVerified && <span className="uvf">Unverified</span>}
+                        </small>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <select
+                      className="rsel"
+                      aria-label={`Role of ${item.name}`}
+                      value={item.role}
+                      disabled={isMe}
+                      onChange={(event) => changeRole(item, event.target.value)}
+                    >
+                      {Object.entries(ROLE_LABELS).map(([value, label]) => (
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+                  <td>
+                    <StatusPill value={item.status} />
+                  </td>
+                  <td style={{ color: 'var(--muted)' }}>{formatDate(item.createdAt)}</td>
+                  <td className="act">
+                    {!isMe && item.status === 'Pending' && (
+                      <button
+                        className="ab f"
+                        onClick={() =>
+                          changeStatus(item, 'Active', 'Approve account?', 'Approve', 'Account approved.')
+                        }
                       >
-                        {Object.entries(ROLE_LABELS).map(([value, label]) => (
-                          <option key={value} value={value}>
-                            {label}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                    <td>
-                      <Pill value={item.status} />
-                    </td>
-                    <td>{formatDate(item.createdAt)}</td>
-                    <td>
-                      {isMe ? (
-                        <span className="you-tag">You</span>
-                      ) : (
-                        <div className="row-actions">
-                          {item.status === 'Pending' && (
-                            <button
-                              className="row-button ok"
-                              onClick={() =>
-                                changeStatus(
-                                  item,
-                                  'Active',
-                                  'Approve account?',
-                                  'Approve',
-                                  'Account approved.'
-                                )
-                              }
-                            >
-                              Approve
-                            </button>
-                          )}
-                          {item.status === 'Active' && (
-                            <button
-                              className="row-button bad"
-                              onClick={() =>
-                                changeStatus(
-                                  item,
-                                  'Suspended',
-                                  'Suspend account?',
-                                  'Suspend',
-                                  'Account suspended.'
-                                )
-                              }
-                            >
-                              Suspend
-                            </button>
-                          )}
-                          {item.status === 'Suspended' && (
-                            <button
-                              className="row-button ok"
-                              onClick={() =>
-                                changeStatus(
-                                  item,
-                                  'Active',
-                                  'Reactivate account?',
-                                  'Reactivate',
-                                  'Account reactivated.'
-                                )
-                              }
-                            >
-                              Reactivate
-                            </button>
-                          )}
-                          {!item.emailVerified && (
-                            <button
-                              className="row-button light"
-                              onClick={() => resendEmail(item)}
-                            >
-                              Resend email
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
+                        Approve
+                      </button>
+                    )}
+                    {!isMe && item.status === 'Suspended' && (
+                      <button
+                        className="ab f"
+                        onClick={() =>
+                          changeStatus(
+                            item,
+                            'Active',
+                            'Reactivate account?',
+                            'Reactivate',
+                            'Account reactivated.'
+                          )
+                        }
+                      >
+                        Reactivate
+                      </button>
+                    )}
+                    {!isMe && item.status === 'Active' && (
+                      <button
+                        className="ab"
+                        onClick={() =>
+                          changeStatus(
+                            item,
+                            'Suspended',
+                            'Suspend account?',
+                            'Suspend',
+                            'Account suspended.'
+                          )
+                        }
+                      >
+                        Suspend
+                      </button>
+                    )}
+                    {!isMe && !item.emailVerified && (
+                      <button className="ab" onClick={() => resendEmail(item)}>
+                        Resend email
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
 
-        {loading && <div className="empty">Loading…</div>}
+        {loading && <div className="xe">Loading…</div>}
         {!loading && !visible.length && (
-          <div className="empty">
+          <div className="xe">
             <b>No users match your filters</b>
             Try another search or filter.
           </div>
         )}
 
-        <div className="table-foot">
+        <div className="xf">
           <span>
             Showing {visible.length} of {users.length} users
           </span>
@@ -319,7 +290,7 @@ function Users() {
         onConfirm={handleConfirm}
         onCancel={() => setConfirm(null)}
       />
-    </>
+    </AdminPage>
   )
 }
 

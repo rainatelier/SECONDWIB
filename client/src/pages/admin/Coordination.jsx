@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from '../../components/Icon'
-import Pill from '../../components/ui/Pill'
-import StatCard from '../../components/ui/StatCard'
+import {
+  AdminPage,
+  CategoryIcon,
+  HelpIcon,
+  StatGrid,
+  StatusPill,
+} from '../../components/ui/AdminKit'
 import { api } from '../../services/api'
 import { STOCK_CATEGORIES, URGENCY_ORDER } from '../../config/coordination'
 import './Coordination.css'
@@ -35,16 +40,15 @@ function Coordination() {
 
   if (!data) {
     return (
-      <>
-        <h1 className="page-title">Coordination</h1>
+      <AdminPage title="Coordination">
         {error ? (
-          <div className="form-error" role="alert">
+          <div className="msg err" role="alert">
             {error}
           </div>
         ) : (
-          <p className="page-sub">Loading…</p>
+          <p className="ps">Loading…</p>
         )}
-      </>
+      </AdminPage>
     )
   }
 
@@ -119,82 +123,67 @@ function Coordination() {
   }
 
   return (
-    <>
-      <div className="admin-top">
-        <div>
-          <h1 className="page-title">Coordination</h1>
-          <p className="page-sub">
-            Select an open need, then assign matching items from inventory.
-          </p>
-        </div>
-        <Link className="export-button" to="/admin/offers">
+    <AdminPage
+      title="Coordination"
+      subtitle="Select an open need, then assign matching items from inventory."
+      actions={
+        <Link className="xb" to="/admin/offers">
           <Icon name="gift" />
           Review offers
         </Link>
-      </div>
-
-      <div className="stat-grid">
-        <StatCard label="Open needs" value={open.length} icon="package" />
-        <StatCard
-          label="High Urgency"
-          value={open.filter((need) => need.urgency === 'High').length}
-          icon="flag"
-          tone="t1"
-        />
-        <StatCard
-          label="People to serve"
-          value={open.reduce((sum, need) => sum + need.peopleAffected, 0)}
-          icon="users"
-          tone="t2"
-        />
-        <StatCard
-          label="Items assigned"
-          value={data.distributions.length}
-          icon="userCheck"
-          tone="t3"
-        />
-      </div>
+      }
+    >
+      <StatGrid
+        items={[
+          ['Open needs', open.length, 'package'],
+          ['High Urgency', open.filter((need) => need.urgency === 'High').length, 'flag', 't1'],
+          ['People to serve', open.reduce((sum, need) => sum + need.peopleAffected, 0), 'users', 't2'],
+          ['Items assigned', data.distributions.length, 'userCheck', 't3'],
+        ]}
+      />
 
       {error && (
-        <div className="form-error list-error" role="alert">
+        <div className="msg err" role="alert">
           {error}
         </div>
       )}
       {notice && (
-        <div className="form-success list-error" role="status">
+        <div className="msg ok" role="status">
           {notice}
         </div>
       )}
 
-      <div className="coord-grid">
-        <section className="card coord-card">
-          <div className="card-head">
+      <div className="cg">
+        <section className="cc">
+          <header>
             <h3>Open needs</h3>
-          </div>
+          </header>
 
-          <div className="coord-list">
+          <div className="bd">
             {open.map((need) => (
               <button
                 key={need.id}
-                className={need.id === selected?.id ? 'need-item sel' : 'need-item'}
+                className={need.id === selected?.id ? 'ni sel' : 'ni'}
                 onClick={() => setSelectedId(need.id)}
               >
-                <div>
+                <CategoryIcon name={need.category} />
+                <div className="tx">
                   <b>{need.category}</b>
                   <small>
                     {need.barangay} · {need.code}
                   </small>
                 </div>
-                <div className="need-right">
-                  <span>{need.peopleAffected} people</span>
-                  <Pill value={need.urgency} />
+                <div className="rt">
+                  {need.peopleAffected} people
+                  <br />
+                  <StatusPill value={need.urgency} />
                 </div>
               </button>
             ))}
-            {!open.length && <div className="empty">No open needs.</div>}
+            {!open.length && <div className="xe">No open needs.</div>}
           </div>
 
-          <div className="coord-foot">
+          <div className="ft">
             <span>Pick a need to see matching stock</span>
             <span>
               <b>{open.length}</b> still open
@@ -202,40 +191,40 @@ function Coordination() {
           </div>
         </section>
 
-        <section className="card coord-card">
-          <div className="card-head">
+        <section className="cc">
+          <header>
             <h3>Suggested inventory</h3>
             {selected && (
-              <span className="card-note">
+              <span className="tag2">
                 {selected.code} · {selected.category}
               </span>
             )}
-          </div>
+          </header>
 
-          {selected ? (
-            <>
-              <div className="coord-hint">
-                Matches for {selected.code} ({selected.category}) ·{' '}
-                {selected.peopleAffected} people in {selected.barangay}
-              </div>
+          <div className="bd">
+            {selected ? (
+              <>
+                <div className="hint">
+                  <HelpIcon />
+                  Matches for {selected.code} ({selected.category}) · {selected.peopleAffected}{' '}
+                  people in {selected.barangay}
+                </div>
 
-              <div className="coord-list">
                 {matching.map((item) => {
                   const on = stagedForNeed[item.id] !== undefined
 
                   return (
-                    <div className="stock-item" key={item.id}>
-                      <div className="stock-info">
+                    <div className="ni noc" key={item.id}>
+                      <CategoryIcon name={/water/i.test(item.name) ? 'Water' : 'other'} />
+                      <div className="tx">
                         <b>{item.name}</b>
                         <small>
                           {item.quantity} {item.unit} on hand
                         </small>
                       </div>
-                      {item.status === 'Low' && (
-                        <span className="low-tag">Low stock</span>
-                      )}
+                      {item.status === 'Low' && <StatusPill value="Low stock" />}
                       {on && (
-                        <span className="qty-box">
+                        <span className="qtyb">
                           <input
                             inputMode="numeric"
                             aria-label={`Quantity of ${item.name}`}
@@ -246,7 +235,7 @@ function Coordination() {
                         </span>
                       )}
                       <button
-                        className={on ? 'assign-button on' : 'assign-button'}
+                        className={on ? 'asg on' : 'asg'}
                         aria-pressed={on}
                         onClick={() => toggle(item)}
                       >
@@ -255,46 +244,47 @@ function Coordination() {
                     </div>
                   )
                 })}
-                {!matching.length && (
-                  <div className="empty">No matching stock available.</div>
+                {!matching.length && <div className="xe">No matching stock available.</div>}
+
+                {assignedBefore.length > 0 && (
+                  <div className="done">
+                    <b>Already assigned to {selected.code}</b>
+                    <ul>
+                      {assignedBefore.map((item) => (
+                        <li key={item.id}>
+                          {item.quantity} {item.unit} · {item.itemName}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
-              </div>
+              </>
+            ) : (
+              <div className="xe">No open needs.</div>
+            )}
+          </div>
 
-              {assignedBefore.length > 0 && (
-                <div className="assigned-box">
-                  <b>Already assigned to {selected.code}</b>
-                  <ul>
-                    {assignedBefore.map((item) => (
-                      <li key={item.id}>
-                        {item.quantity} {item.unit} · {item.itemName}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="empty">No open needs.</div>
-          )}
-
-          <div className="coord-foot">
+          <div className="ft">
             <span>
               {selected &&
-                (stagedIds.length
-                  ? `${stagedIds.length} item${stagedIds.length > 1 ? 's' : ''} selected for ${selected.code}`
-                  : `No items selected for ${selected.code}`)}
+                (stagedIds.length ? (
+                  <>
+                    <b>{stagedIds.length}</b> item{stagedIds.length > 1 ? 's' : ''} selected for{' '}
+                    {selected.code}
+                  </>
+                ) : assignedBefore.length ? (
+                  `${assignedBefore.length} item${assignedBefore.length > 1 ? 's' : ''} already assigned to ${selected.code}`
+                ) : (
+                  `No items assigned to ${selected.code} yet`
+                ))}
             </span>
-            <button
-              className="btn dark"
-              disabled={!stagedIds.length || busy}
-              onClick={handleConfirm}
-            >
+            <button className="cbtn" disabled={!stagedIds.length || busy} onClick={handleConfirm}>
               {busy ? 'Assigning…' : 'Confirm Assignment'}
             </button>
           </div>
         </section>
       </div>
-    </>
+    </AdminPage>
   )
 }
 

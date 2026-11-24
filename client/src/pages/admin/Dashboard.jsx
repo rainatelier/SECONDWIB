@@ -324,14 +324,10 @@ function Dashboard() {
                     {offer.quantity} {offer.unit} {offer.item}
                   </b>
                   <span className="m">
-                    {offer.anonymous
-                      ? 'Anonymous'
-                      : (offer.donorName ?? offer.donor_name ?? offer.donor ?? '')}
+                    {offer.donor}
                   </span>
                   <span className="m">
-                    {shortDate(
-                      offer.createdAt ?? offer.created_at ?? offer.preferredDate ?? offer.preferred_date
-                    )}
+                    {shortDate(offer.createdAt)}
                   </span>
                   <span>
                     <span className={`pl ${OFFER_PILLS[offer.status] ?? 'lt'}`}>{offer.status}</span>
