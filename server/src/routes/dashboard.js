@@ -11,7 +11,17 @@ const router = Router()
 router.use(requireAuth, requireRole('admin'))
 
 router.get('/', (req, res) => {
-  res.json(getDashboard(String(req.query.range ?? '30d')))
+  const result = getDashboard(
+    String(req.query.range ?? 'monthly'),
+    req.query.from,
+    req.query.to
+  )
+
+  if (result.error) {
+    return res.status(400).json({ code: result.error[0], message: result.error[1] })
+  }
+
+  res.json(result)
 })
 
 router.get('/resources', (req, res) => {

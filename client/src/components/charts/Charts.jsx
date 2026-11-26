@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   Bar,
   BarChart,
@@ -91,33 +92,85 @@ export function StatusDonut({ data, total }) {
 }
 
 export function TrendLine({ data }) {
+  const [hidden, setHidden] = useState({})
+  const [pickedTitle, setPickedTitle] = useState(null)
+
+  const toggleSeries = (entry) =>
+    setHidden((current) => ({ ...current, [entry.dataKey]: !current[entry.dataKey] }))
+
+  const pickPoint = (state) => {
+    const index = Number(state?.activeTooltipIndex ?? state?.activeIndex)
+    if (Number.isInteger(index) && data[index]) setPickedTitle(data[index].title)
+  }
+
+  const picked = data.find((item) => item.title === pickedTitle)
+
   return (
-    <ResponsiveContainer width="100%" height={240}>
-      <LineChart data={data} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#ebdcdb" />
-        <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={false} />
-        <YAxis allowDecimals={false} tick={AXIS_TICK} tickLine={false} axisLine={false} />
-        <Tooltip
-          labelFormatter={(label, items) => items?.[0]?.payload?.title ?? label}
-        />
-        <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-        <Line
-          name="Reported"
-          dataKey="reported"
-          type="monotone"
-          stroke="#3a0a0e"
-          strokeWidth={2.5}
-          dot={{ r: 3 }}
-        />
-        <Line
-          name="Resolved"
-          dataKey="resolved"
-          type="monotone"
-          stroke="#2fa36b"
-          strokeWidth={2.5}
-          dot={{ r: 3 }}
-        />
-      </LineChart>
-    </ResponsiveContainer>
+    <>
+      <ResponsiveContainer width="100%" height={240}>
+        <LineChart
+          data={data}
+          margin={{ top: 8, right: 12, left: -18, bottom: 0 }}
+          style={{ cursor: 'pointer' }}
+          onClick={pickPoint}
+        >
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#ebdcdb" />
+          <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={false} />
+          <YAxis allowDecimals={false} tick={AXIS_TICK} tickLine={false} axisLine={false} />
+          <Tooltip
+            labelFormatter={(label, items) => items?.[0]?.payload?.title ?? label}
+          />
+          <Legend
+            iconType="circle"
+            wrapperStyle={{ fontSize: 12, cursor: 'pointer' }}
+            onClick={toggleSeries}
+            formatter={(value, entry) => (
+              <span style={{ opacity: hidden[entry.dataKey] ? 0.4 : 1 }}>{value}</span>
+            )}
+          />
+          <Line
+            name="Reported"
+            dataKey="reported"
+            type="monotone"
+            stroke="#3a0a0e"
+            strokeWidth={2.5}
+            dot={{ r: 3 }}
+            activeDot={{ r: 6 }}
+            hide={Boolean(hidden.reported)}
+          />
+          <Line
+            name="Resolved"
+            dataKey="resolved"
+            type="monotone"
+            stroke="#2fa36b"
+            strokeWidth={2.5}
+            dot={{ r: 3 }}
+            activeDot={{ r: 6 }}
+            hide={Boolean(hidden.resolved)}
+          />
+        </LineChart>
+      </ResponsiveContainer>
+
+      {picked ? (
+        <div className="trend-pick">
+          <b>{picked.title}</b>
+          <span>
+            <i style={{ background: '#3a0a0e' }} />
+            Reported {picked.reported}
+          </span>
+          <span>
+            <i style={{ background: '#2fa36b' }} />
+            Resolved {picked.resolved}
+          </span>
+          <button type="button" aria-label="Clear selection" onClick={() => setPickedTitle(null)}>
+            ×
+          </button>
+        </div>
+      ) : (
+        <div className="trend-hint">
+          Click a point to pin its details. Click a legend item to show or hide a line.
+        </div>
+      )}
+    </>
   )
 }

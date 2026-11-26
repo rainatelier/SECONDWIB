@@ -2,7 +2,17 @@ import db from './index.js'
 import { CATEGORIES } from './needs.js'
 
 const DAY = 86400000
-const RANGES = { '7d': 7, '30d': 30, '90d': 90, all: null }
+const RANGES = {
+  weekly: 7,
+  monthly: 30,
+  yearly: 365,
+  '7d': 7,
+  '30d': 30,
+  '90d': 90,
+  all: null,
+}
+const MAX_CUSTOM_DAYS = 1830
+const DATE_FORMAT = /^\d{4}-\d{2}-\d{2}$/
 const IN_RANGE = "date(created_at, '+8 hours') BETWEEN ? AND ?"
 
 const earliestDay = db.prepare(
@@ -39,6 +49,21 @@ const areaCounts = db.prepare(`
   GROUP BY barangay
   ORDER BY value DESC, barangay
   LIMIT 5
+`)
+
+const areaTen = db.prepare(`
+  SELECT barangay, COUNT(*) AS value
+  FROM needs
+  WHERE ${IN_RANGE}
+  GROUP BY barangay
+  ORDER BY value DESC, barangay
+  LIMIT 10
+`)
+
+const resolveTime = db.prepare(`
+  SELECT AVG(julianday(resolved_at) - julianday(created_at)) AS days
+  FROM needs
+  WHERE status = 'Resolved' AND resolved_at IS NOT NULL AND ${IN_RANGE}
 `)
 
 const rangeCount = db.prepare(
@@ -136,17 +161,56 @@ function describeActivity(row) {
   return `${actor} marked SW-${row.need_id} as ${row.status}`
 }
 
-export function getDashboard(rangeKey) {
-  const key = Object.hasOwn(RANGES, rangeKey) ? rangeKey : '30d'
-  const to = todayPh()
-  const from =
-    key === 'all' ? (earliestDay.get().day ?? to) : addDays(to, -(RANGES[key] - 1))
-  const length = diffDays(from, to) + 1
+function validDay(day) {
+  return (
+    DATE_FORMAT.test(String(day)) &&
+    !Number.isNaN(dayMs(day)) &&
+    toDay(dayMs(day)) === day
+  )
+}
 
-  const previousReported =
-    key === 'all'
-      ? null
-      : rangeCount.get(addDays(from, -length), addDays(from, -1)).value
+function parseCustom(from, to) {
+  if (!validDay(from) || !validDay(to)) {
+    return { error: ['BAD_RANGE', 'Choose both dates.'] }
+  }
+  if (from > to) {
+    return { error: ['BAD_RANGE', 'The start date must be before the end date.'] }
+  }
+  if (to > todayPh()) {
+    return { error: ['BAD_RANGE', 'The end date cannot be in the future.'] }
+  }
+  if (diffDays(from, to) > MAX_CUSTOM_DAYS) {
+    return { error: ['BAD_RANGE', 'Choose a range of 5 years or less.'] }
+  }
+  return { from, to }
+}
+
+export function getDashboard(rangeKey, customFrom, customTo) {
+  let key = Object.hasOwn(RANGES, rangeKey) ? rangeKey : 'monthly'
+  let to = todayPh()
+  let from
+
+  if (rangeKey === 'custom') {
+    const custom = parseCustom(customFrom, customTo)
+    if (custom.error) return custom
+    key = 'custom'
+    from = custom.from
+    to = custom.to
+  } else {
+    from =
+      key === 'all' ? (earliestDay.get().day ?? to) : addDays(to, -(RANGES[key] - 1))
+  }
+
+  const length = diffDays(from, to) + 1
+  const previousFrom = addDays(from, -length)
+  const previousTo = addDays(from, -1)
+  const hasPrevious = key !== 'all'
+
+  const previousReported = hasPrevious ? rangeCount.get(previousFrom, previousTo).value : null
+  const previousResolved = hasPrevious
+    ? (statusCounts.all(previousFrom, previousTo).find((row) => row.status === 'Resolved')
+        ?.value ?? 0)
+    : null
 
   const statusRows = statusCounts.all(from, to)
   const byStatus = Object.fromEntries(statusRows.map((row) => [row.status, row.value]))
@@ -188,6 +252,8 @@ export function getDashboard(rangeKey) {
     ).length,
   }))
 
+  const averageDays = resolveTime.get(from, to).days
+
   return {
     range: { key, from, to, days: length },
     kpis: {
@@ -197,11 +263,14 @@ export function getDashboard(rangeKey) {
       pending,
       peopleAwaiting,
       previousReported,
+      previousResolved,
     },
+    avgResolveDays: averageDays === null ? null : Math.round(averageDays * 10) / 10,
     byCategory,
     urgency,
     trend,
     topAreas: areaCounts.all(from, to),
+    areas: areaTen.all(from, to),
     activity: recentActivity.all().map((row) => ({
       id: row.id,
       text: describeActivity(row),

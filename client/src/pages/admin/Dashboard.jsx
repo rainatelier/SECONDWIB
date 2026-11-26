@@ -9,14 +9,24 @@ import {
 import { api } from '../../services/api'
 import { formatTime, timeAgo } from '../../utils/format'
 import './Dashboard.css'
-import './DashboardDesign.css'
 
 const RANGES = [
-  ['7d', 'Last 7 days', 7],
-  ['30d', 'Last 30 days', 30],
-  ['90d', 'Last 90 days', 90],
-  ['all', 'All time', null],
+  ['weekly', 'Weekly'],
+  ['monthly', 'Monthly'],
+  ['yearly', 'Yearly'],
+  ['custom', 'Custom'],
 ]
+
+const RANGE_LABELS = {
+  weekly: 'Last 7 days',
+  monthly: 'Last 30 days',
+  yearly: 'Last 12 months',
+  custom: 'Custom range',
+  '7d': 'Last 7 days',
+  '30d': 'Last 30 days',
+  '90d': 'Last 90 days',
+  all: 'All time',
+}
 
 const URGENCY_COLORS = {
   High: '#B3122B',
@@ -36,6 +46,9 @@ const OFFER_PILLS = {
   Rejected: 'bad',
 }
 
+const AREA_COLORS = ['#D92B2B', '#EBDCDB', '#3A0A0E']
+const CATEGORY_COLORS = ['#D92B2B', '#3A0A0E']
+
 const NO_RESOURCES = {
   donations: { received: 0, pending: 0, receivedCount: 0, pendingCount: 0 },
   distributions: 0,
@@ -45,6 +58,29 @@ const NO_RESOURCES = {
 const pct = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0)
 const peso = (amount) => `₱${Number(amount || 0).toLocaleString('en-PH')}`
 
+function dayOffset(offset) {
+  const date = new Date()
+  date.setDate(date.getDate() + offset)
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
+}
+
+function formatDay(day, withYear) {
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: withYear ? 'numeric' : undefined,
+    timeZone: 'UTC',
+  })
+}
+
+function trendUnit(days) {
+  if (days <= 14) return 'Daily'
+  if (days <= 70) return 'Weekly'
+  return 'Monthly'
+}
+
 function deltaText(current, previous) {
   if (previous === null) return 'All time'
   if (previous === 0) return current > 0 ? '▲ new this period' : 'No change vs previous period'
@@ -53,18 +89,6 @@ function deltaText(current, previous) {
   if (change > 0) return `▲ ${change}% vs previous period`
   if (change < 0) return `▼ ${Math.abs(change)}% vs previous period`
   return 'No change vs previous period'
-}
-
-function periodLabel(range) {
-  const [, name, days] = RANGES.find((item) => item[0] === range)
-  if (!days) return name
-
-  const to = new Date()
-  const from = new Date(to.getFullYear(), to.getMonth(), to.getDate() - (days - 1))
-  const format = (date) =>
-    date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-
-  return `${name} · ${format(from)} – ${format(to)}`
 }
 
 function shortDate(value) {
@@ -127,26 +151,34 @@ function Empty({ children }) {
 }
 
 function Dashboard() {
-  const [range, setRange] = useState('30d')
-  const [result, setResult] = useState({ range: null, data: null, error: '' })
+  const [range, setRange] = useState('monthly')
+  const [draft, setDraft] = useState(() => ({ from: dayOffset(-13), to: dayOffset(0) }))
+  const [applied, setApplied] = useState(null)
+  const [rangeError, setRangeError] = useState('')
+  const [result, setResult] = useState({ query: null, data: null, error: '' })
   const [resources, setResources] = useState(null)
+
+  const query =
+    range === 'custom' && applied
+      ? `custom&from=${applied.from}&to=${applied.to}`
+      : range
 
   useEffect(() => {
     let ignore = false
 
     api
-      .get(`/dashboard?range=${range}`)
+      .get(`/dashboard?range=${query}`)
       .then((data) => {
-        if (!ignore) setResult({ range, data, error: '' })
+        if (!ignore) setResult({ query, data, error: '' })
       })
       .catch((err) => {
-        if (!ignore) setResult({ range, data: null, error: err.message })
+        if (!ignore) setResult({ query, data: null, error: err.message })
       })
 
     return () => {
       ignore = true
     }
-  }, [range])
+  }, [query])
 
   useEffect(() => {
     let ignore = false
@@ -163,10 +195,36 @@ function Dashboard() {
     }
   }, [])
 
-  const loading = result.range !== range
+  const chooseRange = (key) => {
+    setRangeError('')
+    setRange(key)
+    if (key === 'custom' && !applied) setApplied({ ...draft })
+  }
+
+  const applyCustom = () => {
+    if (!draft.from || !draft.to) return setRangeError('Choose both dates.')
+    if (draft.from > draft.to) return setRangeError('The start date must be before the end date.')
+    if (draft.to > dayOffset(0)) return setRangeError('The end date cannot be in the future.')
+    if ((Date.parse(draft.to) - Date.parse(draft.from)) / 86400000 > 1830) {
+      return setRangeError('Choose a range of 5 years or less.')
+    }
+
+    setRangeError('')
+    setApplied({ ...draft })
+  }
+
+  const loading = result.query !== query
   const { data, error } = result
   const res = resources ?? NO_RESOURCES
   const offers = res.recentOffers.slice(0, 3)
+
+  const reported = data ? data.kpis.reported : 0
+  const rate = data && reported ? data.kpis.resolved / reported : 0
+  const previousRate =
+    data && data.kpis.previousReported
+      ? data.kpis.previousResolved / data.kpis.previousReported
+      : 0
+  const points = Math.round((rate - previousRate) * 100)
 
   return (
     <div className="dx">
@@ -190,13 +248,51 @@ function Dashboard() {
               key={key}
               className={range === key ? 'on' : ''}
               aria-pressed={range === key}
-              onClick={() => setRange(key)}
+              onClick={() => chooseRange(key)}
             >
               {name}
             </button>
           ))}
         </div>
-        <span className="pl2">{periodLabel(range)}</span>
+
+        {range === 'custom' && (
+          <span className="cr">
+            <label className="sr" htmlFor="dash-from">
+              From
+            </label>
+            <input
+              type="date"
+              id="dash-from"
+              value={draft.from}
+              max={dayOffset(0)}
+              onChange={(event) => setDraft({ ...draft, from: event.target.value })}
+            />
+            <span>to</span>
+            <label className="sr" htmlFor="dash-to">
+              To
+            </label>
+            <input
+              type="date"
+              id="dash-to"
+              value={draft.to}
+              max={dayOffset(0)}
+              onChange={(event) => setDraft({ ...draft, to: event.target.value })}
+            />
+            <button className="btn sm" onClick={applyCustom}>
+              Apply
+            </button>
+          </span>
+        )}
+
+        {data && (
+          <span className="pl2">
+            {RANGE_LABELS[data.range.key]} · {formatDay(data.range.from, data.range.days > 300)} –{' '}
+            {formatDay(data.range.to, data.range.days > 300)}
+          </span>
+        )}
+        <span className="err" role="alert">
+          {rangeError}
+        </span>
       </div>
 
       {error && (
@@ -295,12 +391,43 @@ function Dashboard() {
             <div className="cd">
               <div className="hd">
                 <h3>Report Trends</h3>
-                <span className="sm2">Reported and resolved</span>
+                <span className="sm2">{trendUnit(data.range.days)} · reported and resolved</span>
               </div>
               {data.trend.some((item) => item.reported || item.resolved) ? (
                 <TrendLine data={data.trend} />
               ) : (
                 <Empty>No activity in this period.</Empty>
+              )}
+            </div>
+
+            <div className="cd">
+              <div className="hd">
+                <h3>Needs by Area</h3>
+              </div>
+              {data.areas.length ? (
+                (() => {
+                  const most = Math.max(1, ...data.areas.map((area) => area.value))
+                  return (
+                    <div className="bars" role="img" aria-label="Needs by area bar chart">
+                      {data.areas.map((area, index) => (
+                        <div key={area.barangay}>
+                          <i
+                            title={`${area.barangay}: ${area.value} reports`}
+                            style={{
+                              height: `${Math.max(8, Math.round((area.value / most) * 130))}px`,
+                              background: AREA_COLORS[index % 3],
+                            }}
+                          >
+                            <b>{area.value}</b>
+                          </i>
+                          <span>{area.barangay}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )
+                })()
+              ) : (
+                <Empty>No reports in this period.</Empty>
               )}
             </div>
 
@@ -323,12 +450,8 @@ function Dashboard() {
                   <b>
                     {offer.quantity} {offer.unit} {offer.item}
                   </b>
-                  <span className="m">
-                    {offer.donor}
-                  </span>
-                  <span className="m">
-                    {shortDate(offer.createdAt)}
-                  </span>
+                  <span className="m">{offer.donor}</span>
+                  <span className="m">{shortDate(offer.createdAt)}</span>
                   <span>
                     <span className={`pl ${OFFER_PILLS[offer.status] ?? 'lt'}`}>{offer.status}</span>
                   </span>
@@ -344,12 +467,20 @@ function Dashboard() {
                 <h3>Resolution Rate</h3>
               </div>
               <div className="gau">
-                <Gauge value={data.kpis.reported ? data.kpis.resolved / data.kpis.reported : 0} />
+                <Gauge value={rate} />
                 <div className="gi">
                   <div>
                     <b>{data.kpis.resolved}</b> of <b>{data.kpis.reported}</b> cases resolved
                   </div>
-                  <div>{deltaText(data.kpis.reported, data.kpis.previousReported)}</div>
+                  {data.kpis.previousReported !== null && (
+                    <div className={points >= 0 ? 'up' : 'dn'}>
+                      {points >= 0 ? '▲' : '▼'} {Math.abs(points)} pts vs previous period
+                    </div>
+                  )}
+                  <div>
+                    Avg. time to resolve:{' '}
+                    <b>{data.avgResolveDays === null ? '—' : `${data.avgResolveDays.toFixed(1)} days`}</b>
+                  </div>
                 </div>
               </div>
             </div>
@@ -400,6 +531,38 @@ function Dashboard() {
                 </div>
               ))}
               {data.activity.length === 0 && <Empty>No activity yet.</Empty>}
+            </div>
+
+            <div className="cd">
+              <div className="hd">
+                <h3>Community Needs Distribution</h3>
+              </div>
+              {data.kpis.reported ? (
+                (() => {
+                  const rows = data.byCategory
+                    .filter((item) => item.reported > 0)
+                    .sort((a, b) => b.reported - a.reported)
+                  const most = Math.max(1, ...rows.map((item) => item.reported))
+                  return rows.map((item, index) => (
+                    <div className="hb" key={item.category}>
+                      <span className="nm" title={item.category}>
+                        {item.category}
+                      </span>
+                      <div className="bar">
+                        <i
+                          style={{
+                            width: `${(item.reported / most) * 100}%`,
+                            background: CATEGORY_COLORS[index % 2],
+                          }}
+                        />
+                      </div>
+                      <b>{item.reported}</b>
+                    </div>
+                  ))
+                })()
+              ) : (
+                <Empty>No reports in this period.</Empty>
+              )}
             </div>
 
             <div className="cd">
