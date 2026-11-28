@@ -88,6 +88,14 @@ function AppLayout() {
   const [bellOpen, setBellOpen] = useState(false)
   const [alerts, setAlerts] = useState(NO_ALERTS)
   const [activity, setActivity] = useState([])
+  const readKey = `sw-bell-read-${user.id}`
+  const [readAt, setReadAt] = useState(() => {
+    try {
+      return Number(localStorage.getItem(readKey)) || 0
+    } catch {
+      return 0
+    }
+  })
 
   const kind = roleKind(user.role)
   const groups = groupItems(NAV[kind])
@@ -97,10 +105,19 @@ function AppLayout() {
 
   useEffect(() => {
     let active = true
+    let tick = 0
 
     const load = () => {
       const calls = [api.get('/messages/unread')]
       if (kind === 'admin') calls.push(api.get('/dashboard/resources'))
+
+      // Recent activity (for the unread dot) is refreshed about once a minute.
+      if (kind === 'admin' && tick++ % 4 === 0) {
+        api
+          .get('/dashboard?range=7d')
+          .then((data) => active && setActivity(data.activity.slice(0, 5)))
+          .catch(() => {})
+      }
 
       Promise.all(calls)
         .then(([messages, resources]) => {
@@ -145,6 +162,19 @@ function AppLayout() {
     }
   }
 
+  const markAllRead = () => {
+    const now = Date.now()
+    setReadAt(now)
+
+    try {
+      localStorage.setItem(readKey, String(now))
+    } catch {
+      // Private mode: the dot simply comes back after a reload.
+    }
+  }
+
+  const isUnread = (item) => new Date(item.at).getTime() > readAt
+
   const toggleMenu = () => {
     setMenuOpen(!menuOpen)
     setBellOpen(false)
@@ -179,8 +209,9 @@ function AppLayout() {
     ],
   ].filter((row) => row[0] > 0)
 
+  // Like the design: the dot shows only while there is unread recent activity.
   const hasAlerts =
-    kind === 'admin' ? attention.length > 0 : alerts.messages > 0
+    kind === 'admin' ? activity.some(isUnread) : alerts.messages > 0
   const crumb = CRUMBS[pathname]
   const messagesPath = '/admin/messages'
 
@@ -227,6 +258,11 @@ function AppLayout() {
               <div className="bell-panel" role="dialog" aria-label="Notifications">
                 <div className="bell-head">
                   <b>Notifications</b>
+                  {kind === 'admin' && (
+                    <button type="button" onClick={markAllRead}>
+                      Mark all as read
+                    </button>
+                  )}
                 </div>
 
                 {kind === 'admin' ? (
@@ -255,7 +291,7 @@ function AppLayout() {
                     {activity.map((item) => (
                       <div
                         key={item.id}
-                        className="bell-row"
+                        className={`bell-row ${isUnread(item) ? 'un' : ''}`}
                         role="button"
                         tabIndex={0}
                         onClick={() => openTarget(activityTarget(item.text))}

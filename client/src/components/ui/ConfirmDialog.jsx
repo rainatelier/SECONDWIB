@@ -13,6 +13,10 @@ function ConfirmDialog({
 }) {
   if (!open) return null
 
+  // Like the design: Accept / Confirm is green, while Reject, Undo, Leave,
+  // Withdraw and Delete are red.
+  const red = danger || /^(undo|reject|leave|withdraw|delete|suspend|remove)/i.test(confirmLabel)
+
   return (
     <div className="modal-backdrop" onClick={onCancel}>
       <div
@@ -30,7 +34,7 @@ function ConfirmDialog({
             Cancel
           </button>
           <button
-            className={danger ? 'btn danger' : 'btn dark'}
+            className={red ? 'btn' : 'btn ok'}
             onClick={onConfirm}
             disabled={busy}
           >

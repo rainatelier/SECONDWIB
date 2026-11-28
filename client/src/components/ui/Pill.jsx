@@ -9,13 +9,17 @@ const CLASS_BY_VALUE = {
   Medium: 'med',
   Low: 'low',
   Active: 'res',
-  Pending: 'ip',
+  Pending: 'rep',
   Suspended: 'high',
   Accepted: 'res',
   Received: 'res',
   Rejected: 'high',
   Available: 'res',
   'Out of stock': 'high',
+  Completed: 'ver',
+  Withdrawn: 'rep',
+  Joined: 'res',
+  Full: 'rep',
 }
 
 function Pill({ value }) {
