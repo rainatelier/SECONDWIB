@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Icon from '../../components/Icon'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
+import ReceiptDialog from '../../components/ui/ReceiptDialog'
 import {
   AdminPage,
   Avatar,
@@ -8,26 +9,76 @@ import {
   StatusPill,
 } from '../../components/ui/AdminKit'
 import { api } from '../../services/api'
+import { BARANGAYS } from '../../data/barangays'
 import { downloadCsv } from '../../utils/csv'
 import { formatDate, peso } from '../../utils/format'
 import './MoneyDonation.css'
 
 const sum = (list) => list.reduce((total, item) => total + item.amount, 0)
 
+const EMPTY_DISTRIBUTION = { barangay: '', amount: '', note: '' }
+const NO_SUMMARY = { received: 0, distributed: 0, releases: 0, balance: 0 }
+
+function ReceiptIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" />
+    </svg>
+  )
+}
+
+function ShareIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+    </svg>
+  )
+}
+
 function MoneyDonation() {
   const [donations, setDonations] = useState([])
+  const [summary, setSummary] = useState(NO_SUMMARY)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [confirm, setConfirm] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [receipt, setReceipt] = useState(null)
+  const [distOpen, setDistOpen] = useState(false)
+  const [distForm, setDistForm] = useState(EMPTY_DISTRIBUTION)
+  const [distError, setDistError] = useState('')
+
+  const refreshSummary = () =>
+    api
+      .get('/money-distributions')
+      .then((data) => setSummary(data.summary))
+      .catch(() => {})
 
   useEffect(() => {
+    let active = true
+
     api
       .get('/donations')
-      .then((data) => setDonations(data.donations))
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false))
+      .then((data) => {
+        if (active) setDonations(data.donations)
+      })
+      .catch((err) => {
+        if (active) setError(err.message)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    api
+      .get('/money-distributions')
+      .then((data) => {
+        if (active) setSummary(data.summary)
+      })
+      .catch(() => {})
+
+    return () => {
+      active = false
+    }
   }, [])
 
   const received = donations.filter((item) => item.status === 'Received')
@@ -66,11 +117,42 @@ function MoneyDonation() {
           }[confirm.decision]
         )
       }
+      refreshSummary()
     } catch (err) {
       setError(err.message)
     } finally {
       setBusy(false)
       setConfirm(null)
+    }
+  }
+
+  const openDistribution = () => {
+    setDistForm(EMPTY_DISTRIBUTION)
+    setDistError('')
+    setDistOpen(true)
+  }
+
+  const submitDistribution = async () => {
+    setDistError('')
+
+    if (!distForm.barangay) return setDistError('Choose a barangay.')
+    if (!/^\d{1,9}(\.\d{1,2})?$/.test(distForm.amount) || Number(distForm.amount) < 1) {
+      return setDistError('Enter a valid amount of at least ₱1.')
+    }
+    if (Number(distForm.amount) > summary.balance) {
+      return setDistError(`That is more than the available balance (${peso(summary.balance)}).`)
+    }
+
+    setBusy(true)
+    try {
+      const data = await api.post('/money-distributions', distForm)
+      setSummary(data.summary)
+      setDistOpen(false)
+      setNotice(`${peso(data.distribution.amount)} recorded for ${data.distribution.barangay}.`)
+    } catch (err) {
+      setDistError(err.message)
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -118,10 +200,16 @@ function MoneyDonation() {
       title="Money Donation"
       subtitle="Confirm monetary donations once the funds are received."
       actions={
-        <button className="xb" onClick={exportCsv}>
-          <Icon name="download" />
-          Export CSV
-        </button>
+        <>
+          <button className="xb" onClick={openDistribution}>
+            <ShareIcon />
+            Record distribution
+          </button>
+          <button className="xb" onClick={exportCsv}>
+            <Icon name="download" />
+            Export CSV
+          </button>
+        </>
       }
     >
       <StatGrid
@@ -177,7 +265,7 @@ function MoneyDonation() {
                     <StatusPill value={item.status} />
                   </td>
                   <td className="act">
-                    {item.status === 'Pending' ? (
+                    {item.status === 'Pending' && (
                       <>
                         <button
                           className="rdb"
@@ -193,7 +281,22 @@ function MoneyDonation() {
                           Reject
                         </button>
                       </>
-                    ) : (
+                    )}
+                    {item.status === 'Received' && (
+                      <>
+                        <button className="rbt" onClick={() => setReceipt(item)}>
+                          <ReceiptIcon />
+                          Receipt
+                        </button>{' '}
+                        <button
+                          className="lnk2"
+                          onClick={() => setConfirm({ donation: item, decision: 'undo' })}
+                        >
+                          Undo
+                        </button>
+                      </>
+                    )}
+                    {item.status === 'Rejected' && (
                       <button
                         className="lnk2"
                         onClick={() => setConfirm({ donation: item, decision: 'undo' })}
@@ -265,6 +368,59 @@ function MoneyDonation() {
         onConfirm={handleConfirm}
         onCancel={() => setConfirm(null)}
       />
+
+      <ConfirmDialog
+        open={distOpen}
+        title="Record distribution"
+        message="Record money that was released to a barangay."
+        confirmLabel="Record"
+        busy={busy}
+        onConfirm={submitDistribution}
+        onCancel={() => setDistOpen(false)}
+      >
+        <div className="mt-form">
+          <div className="mt-balance">Available to distribute: {peso(summary.balance)}</div>
+          <label>
+            Barangay
+            <select
+              value={distForm.barangay}
+              onChange={(event) => setDistForm({ ...distForm, barangay: event.target.value })}
+            >
+              <option value="">Choose a barangay</option>
+              {BARANGAYS.map((name) => (
+                <option key={name}>{name}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Amount (₱)
+            <input
+              inputMode="decimal"
+              placeholder="0"
+              value={distForm.amount}
+              onChange={(event) =>
+                setDistForm({ ...distForm, amount: event.target.value.replace(/[^\d.]/g, '') })
+              }
+            />
+          </label>
+          <label>
+            Note (optional)
+            <input
+              maxLength={80}
+              placeholder="e.g. Water and food packs"
+              value={distForm.note}
+              onChange={(event) => setDistForm({ ...distForm, note: event.target.value })}
+            />
+          </label>
+          {distError && (
+            <div className="mt-error" role="alert">
+              {distError}
+            </div>
+          )}
+        </div>
+      </ConfirmDialog>
+
+      <ReceiptDialog donation={receipt} onClose={() => setReceipt(null)} />
     </AdminPage>
   )
 }

@@ -2,13 +2,16 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from '../../components/Icon'
 import {
+  AllocationDonut,
   CategoryBars,
+  DonationBars,
   StatusDonut,
   TrendLine,
 } from '../../components/charts/Charts'
 import { api } from '../../services/api'
 import { formatTime, timeAgo } from '../../utils/format'
 import './Dashboard.css'
+import './DashboardMoney.css'
 
 const RANGES = [
   ['weekly', 'Weekly'],
@@ -49,11 +52,7 @@ const OFFER_PILLS = {
 const AREA_COLORS = ['#D92B2B', '#EBDCDB', '#3A0A0E']
 const CATEGORY_COLORS = ['#D92B2B', '#3A0A0E']
 
-const NO_RESOURCES = {
-  donations: { received: 0, pending: 0, receivedCount: 0, pendingCount: 0 },
-  distributions: 0,
-  recentOffers: [],
-}
+const NO_RESOURCES = { recentOffers: [] }
 
 const pct = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0)
 const peso = (amount) => `₱${Number(amount || 0).toLocaleString('en-PH')}`
@@ -157,6 +156,7 @@ function Dashboard() {
   const [rangeError, setRangeError] = useState('')
   const [result, setResult] = useState({ query: null, data: null, error: '' })
   const [resources, setResources] = useState(null)
+  const [communityTab, setCommunityTab] = useState('needs')
 
   const query =
     range === 'custom' && applied
@@ -311,19 +311,20 @@ function Dashboard() {
                 <div className="ci">
                   <Icon name="banknote" />
                 </div>
-                <div className="n">{peso(res.donations.received)}</div>
-                <span className="sp">{res.donations.receivedCount} transactions</span>
+                <div className="n">{peso(data.money.totals.received)}</div>
+                <span className="sp">{data.money.totals.receivedCount} transactions</span>
                 <hr />
                 <div className="two">
                   <div>
-                    <small>Pending confirmation</small>
-                    <b>{peso(res.donations.pending)}</b>
-                    <span className="sp">{res.donations.pendingCount} to confirm</span>
+                    <small>Distributed</small>
+                    <b>{peso(data.money.totals.distributed)}</b>
+                    <span className="sp">
+                      {data.money.totals.share}% of received · {data.money.totals.releases} releases
+                    </span>
                   </div>
                   <div>
-                    <small>Goods distributed</small>
-                    <b>{res.distributions}</b>
-                    <span className="sp">from inventory</span>
+                    <small>Remaining</small>
+                    <b>{peso(data.money.totals.remaining)}</b>
                   </div>
                 </div>
               </div>
@@ -398,6 +399,31 @@ function Dashboard() {
               ) : (
                 <Empty>No activity in this period.</Empty>
               )}
+            </div>
+
+            <div className="r2">
+              <div className="cd">
+                <div className="hd">
+                  <h3>Donation Overview</h3>
+                  <span className="sm2">Received vs. distributed</span>
+                </div>
+                {data.money.overview.some((item) => item.received || item.distributed) ? (
+                  <DonationBars data={data.money.overview} />
+                ) : (
+                  <Empty>No donations in this period.</Empty>
+                )}
+              </div>
+
+              <div className="cd">
+                <div className="hd">
+                  <h3>Donation Allocation</h3>
+                </div>
+                {data.money.allocation.length ? (
+                  <AllocationDonut data={data.money.allocation} />
+                ) : (
+                  <Empty>No distributions in this period.</Empty>
+                )}
+              </div>
             </div>
 
             <div className="cd">
@@ -568,9 +594,49 @@ function Dashboard() {
             <div className="cd">
               <div className="hd">
                 <h3>Top Communities</h3>
-                <span className="sm2">By reported needs</span>
+                <div className="seg sm" role="group" aria-label="Top communities by">
+                  <button
+                    className={communityTab === 'needs' ? 'on' : ''}
+                    aria-pressed={communityTab === 'needs'}
+                    onClick={() => setCommunityTab('needs')}
+                  >
+                    Most needs
+                  </button>
+                  <button
+                    className={communityTab === 'donations' ? 'on' : ''}
+                    aria-pressed={communityTab === 'donations'}
+                    onClick={() => setCommunityTab('donations')}
+                  >
+                    Donations
+                  </button>
+                </div>
               </div>
-              {data.topAreas.length ? (
+              {communityTab === 'donations' ? (
+                data.money.allocation.length ? (
+                  (() => {
+                    const most = Math.max(1, ...data.money.allocation.map((item) => item.amount))
+                    return data.money.allocation.slice(0, 5).map((item, index) => (
+                      <div className="hb money" key={item.barangay}>
+                        <span className="nm">
+                          <em className="rk">{index + 1}</em>
+                          {item.barangay}
+                        </span>
+                        <div className="bar">
+                          <i
+                            style={{
+                              width: `${(item.amount / most) * 100}%`,
+                              background: index ? '#D92B2B' : '#3A0A0E',
+                            }}
+                          />
+                        </div>
+                        <b>{peso(item.amount)}</b>
+                      </div>
+                    ))
+                  })()
+                ) : (
+                  <Empty>No distributions in this period.</Empty>
+                )
+              ) : data.topAreas.length ? (
                 (() => {
                   const max = Math.max(1, ...data.topAreas.map((item) => item.value))
                   return data.topAreas.map((item, index) => (

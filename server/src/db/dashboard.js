@@ -112,7 +112,7 @@ function nextMonthStart(day) {
   return toDay(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1))
 }
 
-function makeBuckets(from, to) {
+export function makeBuckets(from, to) {
   const length = diffDays(from, to) + 1
   const buckets = []
 

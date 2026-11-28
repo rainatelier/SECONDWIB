@@ -35,8 +35,51 @@
   cursor: default;
 }
 
+/* responsive layout */
 @media (max-width: 1100px) {
   .money-grid {
     grid-template-columns: 1fr;
   }
 }
+
+.mt-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+  text-align: left;
+}
+
+.mt-form label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #3a0a0e;
+}
+
+.mt-form select,
+.mt-form input {
+  height: 40px;
+  border: 1px solid #3a0a0e;
+  border-radius: 8px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 13.5px;
+  background: #fff;
+  color: #3a0a0e;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.mt-form .mt-error {
+  color: #b3122b;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.mt-form .mt-balance {
+  font-size: 12.5px;
+  color: #7a5c5e;
+  font-weight: 400;
+}
+

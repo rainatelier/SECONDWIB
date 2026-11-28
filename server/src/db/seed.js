@@ -1,4 +1,5 @@
 import { seedAnnouncements } from './announcements.js'
+import { seedMoneyDistributions } from './moneyDistributions.js'
 import bcrypt from 'bcryptjs'
 import db from './index.js'
 import { seedResources } from './seedResources.js'
@@ -175,7 +176,7 @@ try {
   seedResources(ids)
   seedAnnouncements(ids)
   seedPrograms(ids)
-  seedMessages(ids)
+  seedMoneyDistributions(ids)
 
   db.exec('COMMIT')
 } catch (error) {

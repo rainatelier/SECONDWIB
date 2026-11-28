@@ -1,12 +1,73 @@
 import { Router } from 'express'
 import { requireAuth, requireRole } from '../middleware/auth.js'
-import { getDashboard } from '../db/dashboard.js'
+import { getDashboard, makeBuckets } from '../db/dashboard.js'
 import { listDistributions } from '../db/distributions.js'
 import { listDonations } from '../db/donations.js'
 import { listInventory } from '../db/inventory.js'
+import { listMoneyDistributions } from '../db/moneyDistributions.js'
 import { listOffers } from '../db/offers.js'
 
 const router = Router()
+
+const sum = (list) => list.reduce((total, item) => total + item.amount, 0)
+
+function phDay(value) {
+  const text = String(value)
+  const iso = /Z$|[+-]\d\d:\d\d$/.test(text) ? text : `${text.replace(' ', 'T')}Z`
+  return new Date(Date.parse(iso) + 8 * 3600000).toISOString().slice(0, 10)
+}
+
+function moneyBlock(range) {
+  const received = listDonations().filter((donation) => donation.status === 'Received')
+  const releases = listMoneyDistributions()
+  const within = (day, from, to) => day >= from && day <= to
+
+  const receivedTotal = sum(received)
+  const distributedTotal = sum(releases)
+
+  const rangeReceived = received.filter((item) =>
+    within(phDay(item.createdAt), range.from, range.to)
+  )
+  const rangeReleases = releases.filter((item) =>
+    within(phDay(item.createdAt), range.from, range.to)
+  )
+
+  const overview = makeBuckets(range.from, range.to).map((bucket) => ({
+    label: bucket.label,
+    title: bucket.title,
+    received: sum(
+      received.filter((item) => within(phDay(item.createdAt), bucket.start, bucket.end))
+    ),
+    distributed: sum(
+      releases.filter((item) => within(phDay(item.createdAt), bucket.start, bucket.end))
+    ),
+  }))
+
+  const byBarangay = new Map()
+  for (const item of rangeReleases) {
+    byBarangay.set(item.barangay, (byBarangay.get(item.barangay) ?? 0) + item.amount)
+  }
+  const allocation = [...byBarangay.entries()]
+    .map(([barangay, amount]) => ({ barangay, amount }))
+    .sort((a, b) => b.amount - a.amount)
+
+  return {
+    totals: {
+      received: receivedTotal,
+      receivedCount: received.length,
+      distributed: distributedTotal,
+      releases: releases.length,
+      remaining: Math.max(0, receivedTotal - distributedTotal),
+      share: receivedTotal ? Math.round((distributedTotal / receivedTotal) * 100) : 0,
+    },
+    period: {
+      received: sum(rangeReceived),
+      distributed: sum(rangeReleases),
+    },
+    overview,
+    allocation,
+  }
+}
 
 router.use(requireAuth, requireRole('admin'))
 
@@ -21,7 +82,7 @@ router.get('/', (req, res) => {
     return res.status(400).json({ code: result.error[0], message: result.error[1] })
   }
 
-  res.json(result)
+  res.json({ ...result, money: moneyBlock(result.range) })
 })
 
 router.get('/resources', (req, res) => {
@@ -32,7 +93,7 @@ router.get('/resources', (req, res) => {
   const total = (status) =>
     donations
       .filter((donation) => donation.status === status)
-      .reduce((sum, donation) => sum + donation.amount, 0)
+      .reduce((total, donation) => total + donation.amount, 0)
 
   const donationCount = (status) =>
     donations.filter((donation) => donation.status === status).length

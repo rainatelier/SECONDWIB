@@ -1,0 +1,20 @@
+.dx .seg.sm button {
+  padding: 5px 12px;
+  font-size: 11.5px;
+}
+.dx .hb.money b {
+  width: 70px;
+}
+.dx .legend.alloc li {
+  gap: 10px;
+}
+.dx .legend.alloc b {
+  min-width: 62px;
+  text-align: right;
+}
+.dx .legend.alloc em {
+  min-width: 38px;
+  text-align: right;
+  font-style: normal;
+  color: var(--muted);
+}

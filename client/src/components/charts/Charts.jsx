@@ -32,6 +32,17 @@ const STATUS_COLORS = {
 
 const AXIS_TICK = { fontSize: 11, fill: '#7a5c5e' }
 
+const ALLOCATION_COLORS = ['#d92b2b', '#3a0a0e', '#f2a5a1', '#e5a12b', '#2fa36b', '#3b82c4']
+
+const fullPeso = (value) => `₱${Number(value).toLocaleString('en-PH')}`
+
+function shortPeso(value) {
+  const amount = Number(value)
+  if (amount >= 1000000) return `₱${Number((amount / 1000000).toFixed(1))}M`
+  if (amount >= 1000) return `₱${Number((amount / 1000).toFixed(1))}K`
+  return `₱${amount}`
+}
+
 export function CategoryBars({ data }) {
   const rows = data.map((item) => ({ ...item, short: SHORT[item.category] }))
 
@@ -172,5 +183,78 @@ export function TrendLine({ data }) {
         </div>
       )}
     </>
+  )
+}
+
+export function DonationBars({ data }) {
+  return (
+    <ResponsiveContainer width="100%" height={220}>
+      <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#ebdcdb" />
+        <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={false} />
+        <YAxis
+          tickFormatter={shortPeso}
+          tick={AXIS_TICK}
+          tickLine={false}
+          axisLine={false}
+          width={48}
+        />
+        <Tooltip
+          cursor={{ fill: 'rgba(235, 220, 219, 0.4)' }}
+          formatter={(value) => fullPeso(value)}
+          labelFormatter={(label, items) => items?.[0]?.payload?.title ?? label}
+        />
+        <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+        <Bar name="Received" dataKey="received" fill="#d92b2b" radius={[6, 6, 0, 0]} />
+        <Bar name="Distributed" dataKey="distributed" fill="#3a0a0e" radius={[6, 6, 0, 0]} />
+      </BarChart>
+    </ResponsiveContainer>
+  )
+}
+
+export function AllocationDonut({ data }) {
+  const total = data.reduce((sum, item) => sum + item.amount, 0)
+
+  return (
+    <div className="donut">
+      <div className="donut-chart">
+        <ResponsiveContainer width="100%" height={200}>
+          <PieChart>
+            <Pie
+              data={data}
+              dataKey="amount"
+              nameKey="barangay"
+              innerRadius={58}
+              outerRadius={86}
+              paddingAngle={2}
+              stroke="none"
+            >
+              {data.map((item, index) => (
+                <Cell
+                  key={item.barangay}
+                  fill={ALLOCATION_COLORS[index % ALLOCATION_COLORS.length]}
+                />
+              ))}
+            </Pie>
+            <Tooltip formatter={(value) => fullPeso(value)} />
+          </PieChart>
+        </ResponsiveContainer>
+        <div className="donut-center">
+          <b>{shortPeso(total)}</b>
+          <small>distributed</small>
+        </div>
+      </div>
+
+      <ul className="legend alloc">
+        {data.map((item, index) => (
+          <li key={item.barangay}>
+            <i style={{ background: ALLOCATION_COLORS[index % ALLOCATION_COLORS.length] }} />
+            <span>{item.barangay}</span>
+            <b>{fullPeso(item.amount)}</b>
+            <em>{total ? Math.round((item.amount / total) * 100) : 0}%</em>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

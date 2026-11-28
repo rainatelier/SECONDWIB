@@ -7,6 +7,7 @@ import usersRoutes from './routes/users.js'
 import offersRoutes from './routes/offers.js'
 import inventoryRoutes from './routes/inventory.js'
 import donationsRoutes from './routes/donations.js'
+import moneyDistributionsRouter from './routes/moneyDistributions.js'
 import distributionsRoutes from './routes/distributions.js'
 import announcementsRoutes from './routes/announcements.js'
 import profileRoutes from './routes/profile.js'
@@ -31,6 +32,7 @@ app.use('/api/offers', offersRoutes)
 app.use('/api/inventory', inventoryRoutes)
 app.use('/api/donations', donationsRoutes)
 app.use('/api/distributions', distributionsRoutes)
+app.use('/api/money-distributions', moneyDistributionsRouter)
 app.use('/api/announcements', announcementsRoutes)
 app.use('/api/profile', profileRoutes)
 app.use('/api/programs', programsRoutes)
