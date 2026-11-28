@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { logActivity, notifyRoles, notifyUser } from '../db/notifications.js'
 import { requireAuth, requireRole } from '../middleware/auth.js'
 import { findBarangay } from '../data/barangays.js'
 import {
@@ -67,6 +68,7 @@ router.post('/', requireRole('community'), (req, res) => {
     req.user.id
   )
 
+  notifyRoles(['admin'], `New ${need.category.toLowerCase()} need reported in ${need.barangay}.`, '/admin/needs')
   res.status(201).json({ need })
 })
 
@@ -133,6 +135,7 @@ router.delete('/:id', requireRole('community'), (req, res) => {
     return fail(res, 409, 'NOT_WITHDRAWABLE', 'This report can no longer be withdrawn.')
   }
 
+  logActivity(`${req.user.name} withdrew report SW-${id}`)
   res.json({ ok: true })
 })
 
@@ -155,7 +158,10 @@ router.patch('/:id/status', requireRole('admin'), (req, res) => {
     return res.json({ need })
   }
 
-  res.json({ need: changeNeedStatus(id, status, req.user.id) })
+  const updated = changeNeedStatus(id, status, req.user.id)
+  notifyUser(need.reportedBy, `Your report SW-${id} is now ${status}.`, '/community/my-reports')
+  logActivity(`${req.user.name} marked SW-${id} as ${status}`)
+  res.json({ need: updated })
 })
 
 export default router

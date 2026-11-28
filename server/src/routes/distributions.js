@@ -1,6 +1,8 @@
 import { Router } from 'express'
+import { logActivity, notifyUser } from '../db/notifications.js'
 import { requireAuth, requireRole } from '../middleware/auth.js'
 import { assignItems, listDistributions } from '../db/distributions.js'
+import { getNeed } from '../db/needs.js'
 
 const router = Router()
 
@@ -36,6 +38,9 @@ router.post('/', (req, res) => {
     return res.status(status).json({ code: result.error, message })
   }
 
+  const need = getNeed(needId)
+  if (need) notifyUser(need.reportedBy, `Aid items were assigned to your report SW-${needId}.`, '/community/my-reports')
+  logActivity(`${req.user.name} assigned items to SW-${needId}`)
   res.status(201).json({ ok: true })
 })
 

@@ -36,3 +36,13 @@
   color: var(--maroon);
   box-shadow: inset 0 0 0 1px var(--maroon);
 }
+
+.cta .cta-buttons .cta-signup {
+  background: #d92b2b;
+  color: #fff;
+}
+.cta .cta-buttons .cta-login {
+  background: #fff;
+  color: #3a0a0e;
+  box-shadow: inset 0 0 0 1px #3a0a0e;
+}

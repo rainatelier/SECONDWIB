@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { logActivity } from '../db/notifications.js'
 import { requireAuth, requireRole } from '../middleware/auth.js'
 import { findBarangay } from '../data/barangays.js'
 import { listDonations } from '../db/donations.js'
@@ -66,6 +67,7 @@ router.post('/', (req, res) => {
   }
 
   const distribution = createMoneyDistribution({ barangay, amount, note }, req.user.id)
+  logActivity(`${req.user.name} sent ₱${amount.toLocaleString('en-PH')} to ${barangay}`)
   res.status(201).json({ distribution, summary: summary() })
 })
 

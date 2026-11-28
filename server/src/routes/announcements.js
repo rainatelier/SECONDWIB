@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { logActivity, notifyUser, notifyRoles } from '../db/notifications.js'
 import { requireAuth, requireRole } from '../middleware/auth.js'
 import {
   POST_CATEGORIES,
@@ -89,7 +90,12 @@ router.get('/posts', (req, res) => {
 router.post('/posts', requireRole('admin'), (req, res) => {
   const { data, error } = cleanPost(req.body)
   if (error) return fail(res, 400, ...error)
-  res.status(201).json({ post: createPost(data, req.user.id) })
+  const post = createPost(data, req.user.id)
+  if (!data.draft) {
+    notifyRoles(['volunteer', 'organization', 'community'], `New announcement: ${data.title}`, null)
+  }
+  logActivity(`${req.user.name} posted an announcement: ${data.title}`)
+  res.status(201).json({ post })
 })
 
 router.patch('/posts/:id', requireRole('admin'), (req, res) => {
@@ -122,7 +128,10 @@ router.get('/events/joined', requireRole('volunteer', 'organization'), (req, res
 router.post('/events', requireRole('admin'), (req, res) => {
   const { data, error } = cleanEvent(req.body)
   if (error) return fail(res, 400, ...error)
-  res.status(201).json({ event: createEvent(data, req.user.id) })
+  const event = createEvent(data, req.user.id)
+  notifyRoles(['volunteer', 'organization', 'community'], `New event: ${data.title}`, null)
+  logActivity(`${req.user.name} created an event: ${data.title}`)
+  res.status(201).json({ event })
 })
 
 router.delete('/events/:id', requireRole('admin'), (req, res) => {
@@ -135,7 +144,10 @@ router.post('/events/:id/join', requireRole('volunteer', 'organization'), (req, 
   if (!event || !['Everyone', 'Volunteers'].includes(event.audience)) {
     return fail(res, 404, 'NOT_FOUND', 'Event not found.')
   }
-  res.json({ event: toggleJoin(event.id, req.user.id) })
+  const joined = toggleJoin(event.id, req.user.id)
+  notifyUser(req.user.id, `You ${joined.isJoined ? 'joined' : 'left'} ${event.title}`, '/volunteer/activities')
+  logActivity(`${req.user.name} ${joined.isJoined ? 'joined' : 'left'} ${event.title}`)
+  res.json({ event: joined })
 })
 
 router.post('/events/:id/remind', requireRole('community'), (req, res) => {
@@ -143,7 +155,9 @@ router.post('/events/:id/remind', requireRole('community'), (req, res) => {
   if (!event || !['Everyone', 'Community'].includes(event.audience)) {
     return fail(res, 404, 'NOT_FOUND', 'Event not found.')
   }
-  res.json({ event: toggleRemind(event.id, req.user.id) })
+  const reminded = toggleRemind(event.id, req.user.id)
+  if (reminded.isReminded) notifyUser(req.user.id, `Reminder set: ${event.title}`)
+  res.json({ event: reminded })
 })
 
 export default router

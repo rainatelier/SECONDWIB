@@ -66,6 +66,26 @@ function activityColor(text) {
   return '#3B82C4'
 }
 
+function NoteRow({ item, color, onOpen }) {
+  return (
+    <div
+      className={`bell-row ${item.unread ? 'un' : ''}`}
+      role="button"
+      tabIndex={0}
+      onClick={() => onOpen(item)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') onOpen(item)
+      }}
+    >
+      <span className="bell-bullet" style={{ background: color }} />
+      <div>
+        {item.text}
+        <small>{timeAgo(item.at)}</small>
+      </div>
+    </div>
+  )
+}
+
 function BellIcon() {
   return (
     <svg className="bell-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -87,15 +107,7 @@ function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [bellOpen, setBellOpen] = useState(false)
   const [alerts, setAlerts] = useState(NO_ALERTS)
-  const [activity, setActivity] = useState([])
-  const readKey = `sw-bell-read-${user.id}`
-  const [readAt, setReadAt] = useState(() => {
-    try {
-      return Number(localStorage.getItem(readKey)) || 0
-    } catch {
-      return 0
-    }
-  })
+  const [notes, setNotes] = useState({ items: [], unread: 0 })
 
   const kind = roleKind(user.role)
   const groups = groupItems(NAV[kind])
@@ -105,19 +117,15 @@ function AppLayout() {
 
   useEffect(() => {
     let active = true
-    let tick = 0
 
     const load = () => {
+      api
+        .get('/notifications')
+        .then((data) => active && setNotes(data))
+        .catch(() => {})
+
       const calls = [api.get('/messages/unread')]
       if (kind === 'admin') calls.push(api.get('/dashboard/resources'))
-
-      // Recent activity (for the unread dot) is refreshed about once a minute.
-      if (kind === 'admin' && tick++ % 4 === 0) {
-        api
-          .get('/dashboard?range=7d')
-          .then((data) => active && setActivity(data.activity.slice(0, 5)))
-          .catch(() => {})
-      }
 
       Promise.all(calls)
         .then(([messages, resources]) => {
@@ -154,26 +162,30 @@ function AppLayout() {
     setBellOpen(next)
     setMenuOpen(false)
 
-    if (next && kind === 'admin') {
+    if (next) {
       api
-        .get('/dashboard?range=7d')
-        .then((data) => setActivity(data.activity.slice(0, 5)))
-        .catch(() => setActivity([]))
+        .get('/notifications')
+        .then(setNotes)
+        .catch(() => {})
     }
   }
 
   const markAllRead = () => {
-    const now = Date.now()
-    setReadAt(now)
-
-    try {
-      localStorage.setItem(readKey, String(now))
-    } catch {
-      // Private mode: the dot simply comes back after a reload.
-    }
+    api
+      .post('/notifications/read-all')
+      .then(setNotes)
+      .catch(() => {})
   }
 
-  const isUnread = (item) => new Date(item.at).getTime() > readAt
+  const openNote = (item) => {
+    api
+      .post(`/notifications/${item.id}/read`)
+      .then(setNotes)
+      .catch(() => {})
+    const path = item.link || (kind === 'admin' ? activityTarget(item.text) : null)
+    setBellOpen(false)
+    if (path) navigate(path)
+  }
 
   const toggleMenu = () => {
     setMenuOpen(!menuOpen)
@@ -209,9 +221,8 @@ function AppLayout() {
     ],
   ].filter((row) => row[0] > 0)
 
-  // Like the design: the dot shows only while there is unread recent activity.
-  const hasAlerts =
-    kind === 'admin' ? activity.some(isUnread) : alerts.messages > 0
+  // Like the design: the dot shows only while there is something unread.
+  const hasAlerts = notes.unread > 0
   const crumb = CRUMBS[pathname]
   const messagesPath = '/admin/messages'
 
@@ -258,7 +269,7 @@ function AppLayout() {
               <div className="bell-panel" role="dialog" aria-label="Notifications">
                 <div className="bell-head">
                   <b>Notifications</b>
-                  {kind === 'admin' && (
+                  {notes.unread > 0 && (
                     <button type="button" onClick={markAllRead}>
                       Mark all as read
                     </button>
@@ -288,33 +299,15 @@ function AppLayout() {
                       </>
                     )}
                     <div className="bell-group">RECENT</div>
-                    {activity.map((item) => (
-                      <div
-                        key={item.id}
-                        className={`bell-row ${isUnread(item) ? 'un' : ''}`}
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => openTarget(activityTarget(item.text))}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') openTarget(activityTarget(item.text))
-                        }}
-                      >
-                        <span
-                          className="bell-bullet"
-                          style={{ background: activityColor(item.text) }}
-                        />
-                        <div>
-                          {item.text}
-                          <small>{timeAgo(item.at)}</small>
-                        </div>
-                      </div>
+                    {notes.items.slice(0, 6).map((item) => (
+                      <NoteRow key={item.id} item={item} color={activityColor(item.text)} onOpen={openNote} />
                     ))}
-                    {activity.length === 0 && <div className="bell-row">No recent activity.</div>}
+                    {notes.items.length === 0 && <div className="bell-row">No recent activity.</div>}
                   </>
                 ) : (
                   <>
                     <div className="bell-group">RECENT</div>
-                    {alerts.messages > 0 ? (
+                    {alerts.messages > 0 && (
                       <div className="bell-row">
                         <span className="bell-bullet" style={{ background: '#D92B2B' }} />
                         <div>
@@ -322,7 +315,11 @@ function AppLayout() {
                           Admin. Open the chat button to read.
                         </div>
                       </div>
-                    ) : (
+                    )}
+                    {notes.items.slice(0, 6).map((item) => (
+                      <NoteRow key={item.id} item={item} color="#3B82C4" onOpen={openNote} />
+                    ))}
+                    {alerts.messages === 0 && notes.items.length === 0 && (
                       <div className="bell-row">No notifications yet.</div>
                     )}
                   </>

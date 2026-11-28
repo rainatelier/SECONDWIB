@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { logActivity, notifyRoles, notifyUser } from '../db/notifications.js'
 import { requireAuth, requireRole } from '../middleware/auth.js'
 import { findBarangay } from '../data/barangays.js'
 import {
@@ -90,6 +91,8 @@ router.post('/', requireRole('volunteer', 'organization', 'community'), (req, re
     req.user.id
   )
 
+  notifyRoles(['admin'], `New offer: ${offer.quantity} ${offer.unit} of ${offer.item}.`, '/admin/offers')
+  logActivity(`${req.user.name} offered ${offer.quantity} ${offer.unit} of ${offer.item}`)
   res.status(201).json({ offer })
 })
 
@@ -119,7 +122,11 @@ router.patch('/:id/decision', requireRole('admin'), (req, res) => {
     return fail(res, status, result.error, message)
   }
 
-  res.json({ offer: result.offer })
+  const offer = result.offer
+  const verb = { accept: 'accepted', reject: 'declined', undo: 'moved back to pending' }[decision]
+  notifyUser(offer.offeredBy, `Your offer of ${offer.item} was ${verb}.`)
+  logActivity(`${req.user.name} ${verb} an offer of ${offer.item}`)
+  res.json({ offer })
 })
 
 export default router

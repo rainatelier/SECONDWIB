@@ -13,6 +13,7 @@ import announcementsRoutes from './routes/announcements.js'
 import profileRoutes from './routes/profile.js'
 import programsRoutes from './routes/programs.js'
 import messagesRoutes from './routes/messages.js'
+import notificationsRoutes from './routes/notifications.js'
 
 const app = express()
 const PORT = 3001
@@ -37,6 +38,7 @@ app.use('/api/announcements', announcementsRoutes)
 app.use('/api/profile', profileRoutes)
 app.use('/api/programs', programsRoutes)
 app.use('/api/messages', messagesRoutes)
+app.use('/api/notifications', notificationsRoutes)
 
 app.listen(PORT, () => {
   console.log(`SECOND WAVE API running at http://localhost:${PORT}`)

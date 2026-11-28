@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { announcementsApi as api } from '../../services/announcementsApi'
+import { useToast } from '../../hooks/useToast'
+import ConfirmDialog from '../ui/ConfirmDialog'
 import PostCard from './PostCard'
 import PinnedBanner from './PinnedBanner'
 import EventsPanel from './EventsPanel'
@@ -10,6 +12,8 @@ const PER_PAGE = 3
 
 function AnnouncementsHome({ mode }) {
   const navigate = useNavigate()
+  const toast = useToast()
+  const [leaving, setLeaving] = useState(null)
   const [posts, setPosts] = useState([])
   const [events, setEvents] = useState([])
   const [page, setPage] = useState(0)
@@ -49,13 +53,34 @@ function AnnouncementsHome({ mode }) {
     }
   }
 
-  async function eventAction(id) {
+  async function runEventAction(id) {
+    const event = events.find((e) => e.id === id)
     try {
       const updated = await (mode === 'vol' ? api.joinEvent(id) : api.remindEvent(id))
       setEvents((list) => list.map((e) => (e.id === id ? updated : e)))
+      if (mode === 'vol') {
+        toast(
+          updated.isJoined
+            ? `You joined ${event.title}. It is now in My Activities.`
+            : 'You left the activity.',
+          'ok'
+        )
+      } else {
+        toast(
+          updated.isReminded ? `We will remind you before ${event.title}.` : 'Reminder removed.',
+          updated.isReminded ? 'ok' : ''
+        )
+      }
     } catch (err) {
-      setError(err.message)
+      toast(err.message || 'Something went wrong. Try again.', 'err')
     }
+  }
+
+  // Like the design: leaving an activity asks first.
+  function eventAction(id) {
+    const event = events.find((e) => e.id === id)
+    if (mode === 'vol' && event?.isJoined) setLeaving(event)
+    else runEventAction(id)
   }
 
   const goPrimary = () => navigate(mode === 'vol' ? '/volunteer/activities' : '/community/report-need')
@@ -105,6 +130,18 @@ function AnnouncementsHome({ mode }) {
         </div>
         <EventsPanel events={events} mode={mode} onAction={eventAction} />
       </div>
+      <ConfirmDialog
+        open={Boolean(leaving)}
+        title="Leave this activity?"
+        message={leaving ? leaving.title : ''}
+        confirmLabel="Leave"
+        onCancel={() => setLeaving(null)}
+        onConfirm={() => {
+          const id = leaving.id
+          setLeaving(null)
+          runEventAction(id)
+        }}
+      />
     </div>
   )
 }

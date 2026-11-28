@@ -32,9 +32,7 @@ function Messages() {
       .then((list) => {
         if (!active) return
         setThreads(list)
-        setSelectedId((id) =>
-          id !== null && list.some((t) => t.user.id === id) ? id : (list[0]?.user.id ?? null)
-        )
+        setSelectedId((id) => (id !== null && list.some((t) => t.user.id === id) ? id : null))
         setLoading(false)
       })
       .catch((err) => {
@@ -201,7 +199,11 @@ function Messages() {
             </>
           ) : (
             <div className="nod" style={{ margin: 'auto' }}>
-              {loading ? 'Loading…' : 'No conversations yet.'}
+              {loading
+                ? 'Loading…'
+                : threads.length
+                  ? 'Select a conversation to read it.'
+                  : 'No conversations yet.'}
             </div>
           )}
         </div>

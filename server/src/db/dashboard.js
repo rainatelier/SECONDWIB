@@ -1,4 +1,5 @@
 import db from './index.js'
+import { listLoggedActivity } from './notifications.js'
 import { CATEGORIES } from './needs.js'
 
 const DAY = 86400000
@@ -271,11 +272,16 @@ export function getDashboard(rangeKey, customFrom, customTo) {
     trend,
     topAreas: areaCounts.all(from, to),
     areas: areaTen.all(from, to),
-    activity: recentActivity.all().map((row) => ({
-      id: row.id,
-      text: describeActivity(row),
-      at: toIso(row.changed_at),
-    })),
+        activity: [
+      ...recentActivity.all().map((row) => ({
+        id: `need-${row.id}`,
+        text: describeActivity(row),
+        at: toIso(row.changed_at),
+      })),
+      ...listLoggedActivity(),
+    ]
+      .sort((a, b) => (a.at < b.at ? 1 : -1))
+      .slice(0, 8),
     generatedAt: new Date().toISOString(),
   }
 }

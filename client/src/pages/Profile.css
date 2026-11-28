@@ -249,3 +249,29 @@
     grid-template-columns: 1fr;
   }
 }
+
+.pw {
+  position: relative;
+}
+
+.pw input {
+  width: 100%;
+  padding-right: 40px;
+}
+
+.pw-lock {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  display: flex;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+
+.pw-lock svg {
+  width: 16px;
+  height: 16px;
+}
