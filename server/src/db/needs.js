@@ -35,6 +35,15 @@ const updateStatus = db.prepare(`
   WHERE id = ?
 `)
 
+const historyOf = db.prepare(
+  'SELECT status, changed_at FROM need_status_history WHERE need_id = ? ORDER BY id'
+)
+const deleteHistory = db.prepare('DELETE FROM need_status_history WHERE need_id = ?')
+const deleteNeed = db.prepare('DELETE FROM needs WHERE id = ?')
+const countDistributions = db.prepare(
+  'SELECT COUNT(*) AS n FROM distributions WHERE need_id = ?'
+)
+
 const toIso = (value) => (value ? `${value.replace(' ', 'T')}Z` : null)
 
 function toNeed(row) {
@@ -96,5 +105,23 @@ export function changeNeedStatus(id, status, userId) {
     updateStatus.run(status, status, id)
     insertHistory.run(id, status, userId)
     return getNeed(id)
+  })
+}
+
+export function getNeedHistory(id) {
+  return historyOf.all(id).map((row) => ({
+    status: row.status,
+    changedAt: toIso(row.changed_at),
+  }))
+}
+
+// A community member can only withdraw a report that is still "Reported"
+// and has nothing assigned to it yet.
+export function withdrawNeed(id) {
+  return inTransaction(() => {
+    if (countDistributions.get(id).n > 0) return false
+    deleteHistory.run(id)
+    deleteNeed.run(id)
+    return true
   })
 }

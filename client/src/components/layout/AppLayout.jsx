@@ -28,6 +28,8 @@ const CRUMBS = {
   '/volunteer/home': 'Dashboard',
   '/community/home': 'Dashboard',
   '/community/announcements': 'Announcements',
+  '/community/map': 'Barangay Map',
+  '/community/help': 'Help',
 }
 
 const NO_ALERTS = { offers: 0, money: 0, inventory: 0, messages: 0 }
@@ -327,6 +329,24 @@ function AppLayout() {
                   >
                     My Profile
                   </Link>
+                )}
+                {kind === 'community' && (
+                  <>
+                    <Link
+                      className="account-link"
+                      to="/community/map"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      Barangay Map
+                    </Link>
+                    <Link
+                      className="account-link"
+                      to="/community/help"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      Help
+                    </Link>
+                  </>
                 )}
                 <button className="account-logout" onClick={handleLogout}>
                   Log out

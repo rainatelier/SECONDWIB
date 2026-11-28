@@ -7,6 +7,7 @@ import {
   getUserByLogin,
   isTaken,
   markEmailVerified,
+  setUserPassword,
   toPublicUser,
 } from '../db/users.js'
 import {
@@ -16,7 +17,11 @@ import {
   issueCode,
 } from '../db/emailCodes.js'
 import { requireAuth } from '../middleware/auth.js'
-import { MAIL_CONSOLE, sendVerificationCode } from '../utils/mailer.js'
+import {
+  MAIL_CONSOLE,
+  sendResetCode,
+  sendVerificationCode,
+} from '../utils/mailer.js'
 
 const router = Router()
 
@@ -194,6 +199,61 @@ router.post('/login', (req, res) => {
     maxAge: 7 * 24 * 60 * 60 * 1000,
   })
   res.json({ user: toPublicUser(user) })
+})
+
+router.post('/forgot', async (req, res) => {
+  const email = String(req.body?.email ?? '').trim()
+
+  if (!EMAIL_RE.test(email)) {
+    return fail(res, 400, 'BAD_EMAIL', 'Enter a valid email address.')
+  }
+
+  const user = getUserByEmail(email)
+  let devCode
+
+  // The reply is the same whether or not the email is registered, so the
+  // form cannot be used to find out who has an account.
+  if (user && user.email_verified) {
+    const age = codeAge(user.id)
+
+    if (age === null || age >= COOLDOWN_SECONDS) {
+      const code = issueCode(user.id)
+      await sendResetCode(user.email, code)
+      if (MAIL_CONSOLE) devCode = code
+    }
+  }
+
+  res.json({ ok: true, devCode })
+})
+
+router.post('/reset', (req, res) => {
+  const body = req.body ?? {}
+  const code = String(body.code ?? '').trim()
+  const password = String(body.password ?? '')
+  const confirm = String(body.confirm ?? '')
+  const user = getUserByEmail(body.email ?? '')
+
+  if (!/^\d{5}$/.test(code)) {
+    return fail(res, 400, 'BAD_CODE_FORMAT', 'Enter the 5-digit code.')
+  }
+  if (!user || !user.email_verified) {
+    return fail(res, 400, 'INVALID_CODE', 'Invalid reset code.')
+  }
+  if (!isStrongPassword(password)) {
+    return fail(res, 400, 'WEAK_PASSWORD', 'Password does not meet the requirements.')
+  }
+  if (password !== confirm) {
+    return fail(res, 400, 'MISMATCH', 'Passwords do not match.')
+  }
+
+  const result = checkCode(user.id, code)
+  if (result !== 'OK') {
+    const [status, errorCode, message] = CODE_ERRORS[result]
+    return fail(res, status, errorCode, message.replace('verification', 'reset'))
+  }
+
+  setUserPassword(user.id, bcrypt.hashSync(password, 10))
+  res.json({ ok: true })
 })
 
 router.get('/me', requireAuth, (req, res) => {

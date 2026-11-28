@@ -126,7 +126,7 @@ function VerifyForm() {
 
         {devCode && (
           <p className="modal-sub">
-            Demo: your code is <b>{devCode}</b> (a real email would carry it).
+            Your code is <b>{devCode}</b>.
           </p>
         )}
 

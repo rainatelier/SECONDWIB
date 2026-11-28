@@ -126,3 +126,7 @@
   opacity: 0.7;
   cursor: default;
 }
+
+.forgot-row {
+  margin: 0 0 4px;
+}

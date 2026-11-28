@@ -7,7 +7,8 @@ import './LoginModal.css'
 import './SignUpModal.css'
 
 function LoginModal() {
-  const { loginOpen, closeLogin, login, openSignup, openVerify } = useAuth()
+  const { loginOpen, closeLogin, login, openSignup, openForgot, openVerify } =
+    useAuth()
   const navigate = useNavigate()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -110,6 +111,12 @@ function LoginModal() {
               </button>
             </div>
           </div>
+
+          <p className="forgot-row">
+            <button type="button" className="link-button" onClick={openForgot}>
+              Forgot password?
+            </button>
+          </p>
 
           {error && (
             <div className="form-error" role="alert">

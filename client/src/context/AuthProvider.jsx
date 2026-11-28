@@ -39,6 +39,7 @@ export function AuthProvider({ children }) {
     loginOpen: modal === 'login',
     openLogin: () => setModal('login'),
     openSignup: () => setModal('signup'),
+    openForgot: () => setModal('forgot'),
     openVerify: (info) => {
       setPending(info)
       setModal('verify')

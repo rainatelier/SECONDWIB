@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import Pill from '../../components/ui/Pill'
 import { useAuth } from '../../hooks/useAuth'
@@ -26,8 +26,13 @@ const makeForm = (user) => ({
 
 function ReportNeed() {
   const { user } = useAuth()
+  const location = useLocation()
   const { needs, setNeeds } = useMyNeeds()
-  const [form, setForm] = useState(() => makeForm(user))
+  // "Report a need here" on the Barangay Map sends the chosen barangay along.
+  const [form, setForm] = useState(() => ({
+    ...makeForm(user),
+    ...(location.state?.barangay ? { barangay: location.state.barangay } : {}),
+  }))
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [confirmOpen, setConfirmOpen] = useState(false)

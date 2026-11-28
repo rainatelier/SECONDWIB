@@ -8,9 +8,12 @@ import {
   createNeed,
   changeNeedStatus,
   getNeed,
+  getNeedHistory,
   listNeeds,
   listNeedsByUser,
+  withdrawNeed,
 } from '../db/needs.js'
+import { listMoneyDistributions } from '../db/moneyDistributions.js'
 
 const router = Router()
 
@@ -69,6 +72,68 @@ router.post('/', requireRole('community'), (req, res) => {
 
 router.get('/mine', requireRole('community'), (req, res) => {
   res.json({ needs: listNeedsByUser(req.user.id) })
+})
+
+// Totals per barangay for the community Barangay Map. It never returns
+// individual reports, so other people's reports stay private.
+router.get('/map', requireRole('community', 'admin'), (req, res) => {
+  const barangays = {}
+
+  for (const need of listNeeds()) {
+    const row = (barangays[need.barangay] ??= {
+      total: 0,
+      statuses: [],
+    })
+    row.total += 1
+    row.statuses.push(need.status)
+  }
+
+  const aid = {}
+
+  for (const item of listMoneyDistributions()) {
+    const row = (aid[item.barangay] ??= { total: 0, entries: [] })
+    row.total += item.amount
+    row.entries.push({
+      createdAt: item.createdAt,
+      amount: item.amount,
+      note: item.note,
+    })
+  }
+
+  res.json({ barangays, aid })
+})
+
+router.get('/:id/history', requireRole('community'), (req, res) => {
+  const id = Number(req.params.id)
+  const need = Number.isInteger(id) ? getNeed(id) : undefined
+
+  if (!need || need.reportedBy !== req.user.id) {
+    return fail(res, 404, 'NOT_FOUND', 'Report not found.')
+  }
+
+  res.json({ history: getNeedHistory(id) })
+})
+
+router.delete('/:id', requireRole('community'), (req, res) => {
+  const id = Number(req.params.id)
+  const need = Number.isInteger(id) ? getNeed(id) : undefined
+
+  if (!need || need.reportedBy !== req.user.id) {
+    return fail(res, 404, 'NOT_FOUND', 'Report not found.')
+  }
+  if (need.status !== 'Reported') {
+    return fail(
+      res,
+      409,
+      'NOT_WITHDRAWABLE',
+      'Only reports that have not been verified yet can be withdrawn.'
+    )
+  }
+  if (!withdrawNeed(id)) {
+    return fail(res, 409, 'NOT_WITHDRAWABLE', 'This report can no longer be withdrawn.')
+  }
+
+  res.json({ ok: true })
 })
 
 router.get('/', requireRole('admin'), (req, res) => {

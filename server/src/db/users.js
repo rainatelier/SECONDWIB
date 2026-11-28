@@ -18,6 +18,7 @@ const allUsers = db.prepare(
 )
 const updateStatus = db.prepare('UPDATE users SET status = ? WHERE id = ?')
 const updateRole = db.prepare('UPDATE users SET role = ? WHERE id = ?')
+const updatePw = db.prepare('UPDATE users SET password_hash = ? WHERE id = ?')
 
 const clean = (value) => String(value).trim().toLowerCase()
 
@@ -45,6 +46,10 @@ export function createUser(user) {
 
 export function markEmailVerified(id) {
   setVerified.run(id)
+}
+
+export function setUserPassword(id, passwordHash) {
+  updatePw.run(passwordHash, id)
 }
 
 function parseList(value) {

@@ -22,6 +22,9 @@ import AppLayout from './components/layout/AppLayout'
 import LoginModal from './components/auth/LoginModal'
 import SignUpModal from './components/auth/SignUpModal'
 import VerifyModal from './components/auth/VerifyModal'
+import ForgotModal from './components/auth/ForgotModal'
+import CommunityMap from './pages/community/CommunityMap'
+import CommunityHelp from './pages/community/CommunityHelp'
 import CommunityAnnouncements from './pages/community/CommunityAnnouncements'
 import MyActivities from './pages/volunteer/MyActivities'
 import Programs from './pages/community/Programs'
@@ -90,7 +93,7 @@ function App() {
         >
           <Route path="/admin/inventory" element={<Inventory />} />
         </Route>
-                <Route
+        <Route
           element={
             <ProtectedRoute kind="volunteer">
               <AppLayout />
@@ -108,12 +111,15 @@ function App() {
         >
           <Route path="/community/profile" element={<Profile />} />
           <Route path="/community/announcements" element={<CommunityAnnouncements />} />
+          <Route path="/community/map" element={<CommunityMap />} />
+          <Route path="/community/help" element={<CommunityHelp />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <LoginModal />
       <SignUpModal />
       <VerifyModal />
+      <ForgotModal />
     </>
   )
 }
