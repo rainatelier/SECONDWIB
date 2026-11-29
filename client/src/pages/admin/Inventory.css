@@ -30,3 +30,25 @@
 .stock-row.out td {
   background: #fdecec;
 }
+
+.ap .sp3 {
+  display: inline-block;
+  border-radius: 99px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 12px;
+  white-space: nowrap;
+}
+
+.ap .inv-x tr.lowr td {
+  background: #fdf5e6;
+}
+
+.ap .inv-x tr.outr td {
+  background: #f9e4e4;
+}
+
+.ap .back-link {
+  color: inherit;
+}

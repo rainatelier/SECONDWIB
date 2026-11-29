@@ -101,12 +101,29 @@
 
 .donut {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .donut-chart {
   position: relative;
+  width: 170px;
+  flex: none;
+}
+
+.donut .legend {
+  flex: 1;
+  min-width: 150px;
+}
+
+.donut .legend em {
+  font-style: normal;
+  color: var(--muted);
+  width: 38px;
+  text-align: right;
+  font-size: 12px;
 }
 
 .donut-center {

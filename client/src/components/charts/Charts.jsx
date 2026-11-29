@@ -95,6 +95,7 @@ export function StatusDonut({ data, total }) {
             <i style={{ background: STATUS_COLORS[item.name] }} />
             <span>{item.name}</span>
             <b>{item.value}</b>
+            <em>{total ? Math.round((item.value / total) * 100) : 0}%</em>
           </li>
         ))}
       </ul>

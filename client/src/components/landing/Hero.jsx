@@ -26,7 +26,7 @@ function Hero() {
           <em>emergency</em> does
         </h1>
         <p>
-          Second Wave is a Post-disaster Community Recovery and Resource
+          Second Wave is a Post-disaster Community Recovery and Response
           Coordination System.
         </p>
         <button className="btn pill" onClick={start}>

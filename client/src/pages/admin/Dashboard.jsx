@@ -233,7 +233,7 @@ function Dashboard() {
           <h1 className="pt">Dashboard</h1>
           <p className="ps">
             Overview of needs, donations and recovery progress
-            {data && ` · updated ${formatTime(data.generatedAt)}`}
+            {data && ` · Live · updated ${formatTime(data.generatedAt)}`}
           </p>
         </div>
         <Link className="btn" to="/admin/inventory">
@@ -311,20 +311,25 @@ function Dashboard() {
                 <div className="ci">
                   <Icon name="banknote" />
                 </div>
-                <div className="n">{peso(data.money.totals.received)}</div>
-                <span className="sp">{data.money.totals.receivedCount} transactions</span>
+                <div className="n">{peso(data.money.period.received)}</div>
+                <span className="sp">
+                  {data.money.period.receivedCount} transactions ·{' '}
+                  {deltaText(data.money.period.received, data.money.period.previousReceived)
+                    .replace(' vs previous period', '')
+                    .replace('▲ new this period', '▲ new')}
+                </span>
                 <hr />
                 <div className="two">
                   <div>
                     <small>Distributed</small>
-                    <b>{peso(data.money.totals.distributed)}</b>
+                    <b>{peso(data.money.period.distributed)}</b>
                     <span className="sp">
-                      {data.money.totals.share}% of received · {data.money.totals.releases} releases
+                      {data.money.period.share}% of received · {data.money.period.releases} releases
                     </span>
                   </div>
                   <div>
                     <small>Remaining</small>
-                    <b>{peso(data.money.totals.remaining)}</b>
+                    <b>{peso(data.money.period.remaining)}</b>
                   </div>
                 </div>
               </div>

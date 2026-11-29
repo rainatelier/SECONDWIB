@@ -1,3 +1,4 @@
+import './LandingPage.css'
 import PublicNavbar from '../../components/layout/PublicNavbar'
 import Footer from '../../components/layout/Footer'
 import Hero from '../../components/landing/Hero'
@@ -9,7 +10,7 @@ import Cta from '../../components/landing/Cta'
 
 function LandingPage() {
   return (
-    <>
+    <div id="pub">
       <PublicNavbar />
       <Hero />
       <BarangayMarquee />
@@ -18,7 +19,7 @@ function LandingPage() {
       <Faq />
       <Cta />
       <Footer />
-    </>
+    </div>
   )
 }
 

@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import { AuthContext } from './authContext'
 import { api } from '../services/api'
+import { useToast } from '../hooks/useToast'
 
 export function AuthProvider({ children }) {
+  const toast = useToast()
+
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [modal, setModal] = useState(null)
@@ -20,6 +23,7 @@ export function AuthProvider({ children }) {
     const data = await api.post('/auth/login', { login: loginName, password })
     setUser(data.user)
     setModal(null)
+    toast(`Welcome, ${String(data.user.name).split(' ')[0]}!`, 'ok')
     return data.user
   }
 

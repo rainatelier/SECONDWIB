@@ -32,6 +32,15 @@ function moneyBlock(range) {
     within(phDay(item.createdAt), range.from, range.to)
   )
 
+  const shiftDay = (day, days) =>
+    new Date(Date.parse(`${day}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10)
+  const span = range.days
+  const previousFrom = shiftDay(range.from, -span)
+  const previousTo = shiftDay(range.from, -1)
+  const previousReceived = received.filter((item) =>
+    within(phDay(item.createdAt), previousFrom, previousTo)
+  )
+
   const overview = makeBuckets(range.from, range.to).map((bucket) => ({
     label: bucket.label,
     title: bucket.title,
@@ -62,7 +71,14 @@ function moneyBlock(range) {
     },
     period: {
       received: sum(rangeReceived),
+      receivedCount: rangeReceived.length,
       distributed: sum(rangeReleases),
+      releases: rangeReleases.length,
+      remaining: Math.max(0, sum(rangeReceived) - sum(rangeReleases)),
+      share: sum(rangeReceived)
+        ? Math.round((sum(rangeReleases) / sum(rangeReceived)) * 100)
+        : 0,
+      previousReceived: sum(previousReceived),
     },
     overview,
     allocation,

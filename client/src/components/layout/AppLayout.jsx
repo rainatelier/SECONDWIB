@@ -18,6 +18,7 @@ const ROLE_LABELS = {
 }
 
 const CRUMBS = {
+  '/admin/inventory': 'Inventory',
   '/admin/needs': 'Needs List',
   '/admin/offers': 'Recent Offer',
   '/admin/money': 'Money Donation',
