@@ -1,3 +1,5 @@
+import { getUserById } from '../db/users.js'
+import { sendDonationReceipt } from '../utils/mailer.js'
 import { Router } from 'express'
 import { logActivity, notifyUser, notifyRoles } from '../db/notifications.js'
 import { requireAuth, requireRole } from '../middleware/auth.js'
@@ -94,6 +96,55 @@ router.post('/receive-all', requireRole('admin'), (req, res) => {
     logActivity(`${req.user.name} received ${pending.length} pending donation${pending.length > 1 ? 's' : ''}`)
   }
   res.json({ donations: listDonations() })
+})
+
+const pad = (id) => String(id).padStart(4, '0')
+
+const longDate = (iso) =>
+  new Date(iso).toLocaleDateString('en-PH', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'Asia/Manila',
+  })
+
+router.post('/:id/send-receipt', requireRole('admin'), async (req, res) => {
+  const id = Number(req.params.id)
+  const donation = Number.isInteger(id) ? listDonations().find((d) => d.id === id) : null
+
+  if (!donation) return fail(res, 404, 'NOT_FOUND', 'Donation not found.')
+  if (donation.status !== 'Received') {
+    return fail(res, 409, 'NOT_RECEIVED', 'Only a received donation has a receipt.')
+  }
+
+  const donor = getUserById(donation.donatedBy)
+  if (!donor?.email) {
+    return fail(res, 404, 'NO_EMAIL', 'This donor has no email address on file.')
+  }
+
+  const number = `SW-R-${pad(donation.id)}`
+
+  try {
+    await sendDonationReceipt(donor.email, {
+      number,
+      amount: peso(donation.amount),
+      rows: [
+        ['Donor', donation.donor],
+        ['Payment method', donation.method],
+        ['Reference no.', donation.reference],
+        ['Transaction ID', `SW-TX-${pad(donation.id)}`],
+        ['Transaction date', longDate(donation.createdAt)],
+        ['Confirmed by', 'SECOND WAVE Admin'],
+      ],
+    })
+  } catch (error) {
+    console.error('receipt email failed:', error.message)
+    return fail(res, 502, 'MAIL_FAILED', 'The email could not be sent. Check the mail settings.')
+  }
+
+  notifyUser(donation.donatedBy, `Your receipt ${number} was sent to ${donor.email}.`, '/volunteer/activities')
+  logActivity(`${req.user.name} sent receipt ${number} to the donor`)
+  res.json({ sentTo: donor.email })
 })
 
 router.patch('/:id/decision', requireRole('admin'), (req, res) => {

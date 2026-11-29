@@ -1,10 +1,11 @@
+
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../../services/api'
 import { BARANGAYS } from '../../data/barangays'
-import { POLYGONS } from '../../data/barangayMap'
 import { STATUS_FLOW } from '../../config/needs'
 import { formatDate } from '../../utils/format'
+import BarangayMap from '../../components/map/BarangayMap'
 import './MapTracker.css'
 
 const STATUS_COLORS = {
@@ -14,9 +15,6 @@ const STATUS_COLORS = {
   Resolved: '#2fa36b',
 }
 
-const LAND = ['#e4efe9', '#b2dcd1', '#7dc4b6', '#46b3a5']
-const DOT_ORDER = ['In Progress', 'Verified', 'Reported', 'Resolved']
-
 function MapTracker() {
   const navigate = useNavigate()
   const [needs, setNeeds] = useState([])
@@ -24,6 +22,7 @@ function MapTracker() {
   const [selected, setSelected] = useState('Alangilan')
   const [status, setStatus] = useState('')
   const [search, setSearch] = useState('')
+  const [focus, setFocus] = useState(null)
 
   useEffect(() => {
     api
@@ -43,16 +42,13 @@ function MapTracker() {
     const match = BARANGAYS.find(
       (name) => name.toLowerCase() === value.trim().toLowerCase()
     )
+
     if (match) {
       setSelected(match)
+      setFocus({ name: match })
       setSearch('')
     }
   }
-
-  const ordered = [
-    ...POLYGONS.filter((poly) => poly.name !== selected),
-    ...POLYGONS.filter((poly) => poly.name === selected),
-  ]
 
   return (
     <>
@@ -83,6 +79,7 @@ function MapTracker() {
             ))}
           </datalist>
         </div>
+
         <select
           aria-label="Status"
           value={status}
@@ -93,6 +90,7 @@ function MapTracker() {
             <option key={name}>{name}</option>
           ))}
         </select>
+
         <div className="map-legend">
           {STATUS_FLOW.map((name) => (
             <span
@@ -127,6 +125,7 @@ function MapTracker() {
             People affected:{' '}
             {current.reduce((sum, need) => sum + need.peopleAffected, 0)}
           </p>
+
           <p className="map-reports-title">Reports</p>
 
           <div className="map-report-list">
@@ -140,6 +139,7 @@ function MapTracker() {
                     {need.code} · {formatDate(need.createdAt)}
                   </small>
                 </div>
+
                 <span
                   className="status-chip"
                   style={{ background: STATUS_COLORS[need.status] }}
@@ -148,6 +148,7 @@ function MapTracker() {
                 </span>
               </div>
             ))}
+
             {!current.length && (
               <p className="map-empty">No reports in this barangay yet.</p>
             )}
@@ -155,79 +156,23 @@ function MapTracker() {
 
           <button
             className="btn dark map-open"
-            onClick={() => navigate('/admin/needs', { state: { barangay: selected } })}
+            onClick={() =>
+              navigate('/admin/needs', { state: { barangay: selected } })
+            }
           >
             Open in Needs List
           </button>
         </aside>
 
-        <div className="map-box">
-          <svg
-            viewBox="0 0 800 500"
-            role="img"
-            aria-label="Schematic map of Batangas City barangays"
-          >
-            {ordered.map((poly) => (
-              <path
-                key={poly.name}
-                d={poly.path}
-                fill={LAND[Math.min(reportsOf(poly.name).length, 3)]}
-                className={poly.name === selected ? 'is-selected' : ''}
-                tabIndex={0}
-                role="button"
-                aria-label={poly.name}
-                onClick={() => setSelected(poly.name)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') setSelected(poly.name)
-                }}
-              />
-            ))}
-
-            {POLYGONS.map((poly) => {
-              const dots = reportsOf(poly.name)
-                .filter((need) => !status || need.status === status)
-                .sort(
-                  (a, b) =>
-                    DOT_ORDER.indexOf(a.status) - DOT_ORDER.indexOf(b.status)
-                )
-                .slice(0, 3)
-
-              return (
-                <g key={poly.name}>
-                  <text
-                    x={poly.x}
-                    y={poly.y - 26}
-                    textAnchor="middle"
-                    fontSize="12.5"
-                    fontWeight="700"
-                    fill="#3a0a0e"
-                    style={{ pointerEvents: 'none' }}
-                  >
-                    {poly.name}
-                  </text>
-                  {dots.map((need, index) => (
-                    <circle
-                      key={need.id}
-                      cx={poly.x + (index - (dots.length - 1) / 2) * 24}
-                      cy={poly.y - 4}
-                      r="8.5"
-                      fill={STATUS_COLORS[need.status]}
-                      onClick={() => setSelected(poly.name)}
-                    >
-                      <title>
-                        {need.code} · {need.status}
-                      </title>
-                    </circle>
-                  ))}
-                </g>
-              )
-            })}
-          </svg>
-          <p className="map-note">
-            Schematic map of 12 barangays. Use “Find barangay” to see the reports
-            of any of the 105 barangays in the side panel.
-          </p>
-        </div>
+        <BarangayMap
+          selected={selected}
+          onSelect={setSelected}
+          statusesOf={(name) =>
+            reportsOf(name).map((need) => need.status)
+          }
+          statusFilter={status}
+          focus={focus}
+        />
       </div>
     </>
   )

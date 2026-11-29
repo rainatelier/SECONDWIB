@@ -132,3 +132,21 @@
     display: none;
   }
 }
+.rcpt-result {
+  margin: 4px 26px 0;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.rcpt-result.ok {
+  color: #1e7a4f;
+}
+.rcpt-result.bad {
+  color: #b3122b;
+}
+.rcpt-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.rcpt-actions {
+  flex-wrap: wrap;
+}

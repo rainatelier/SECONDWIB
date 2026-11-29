@@ -163,3 +163,64 @@
     grid-template-columns: 1fr;
   }
 }
+
+.map-box {
+  min-height: 640px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.map-box svg {
+  position: absolute;
+  inset: 0;
+}
+
+.map-box path {
+  stroke: #fff;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  outline: none;
+}
+
+.map-box path:hover {
+  filter: brightness(0.93);
+}
+
+.map-box path.is-selected {
+  stroke: #3a0a0e;
+  stroke-width: 2.5px;
+}
+
+.map-zoom {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  gap: 6px;
+}
+
+.map-zoom button {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--maroon);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.map-zoom button:hover {
+  background: #fbf5f4;
+}
+
+.map-note {
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 8px;
+  padding: 5px 9px;
+  pointer-events: none;
+}

@@ -424,7 +424,14 @@ function MoneyDonation() {
         </div>
       </ConfirmDialog>
 
-      <ReceiptDialog donation={receipt} onClose={() => setReceipt(null)} />
+      <ReceiptDialog
+        donation={receipt}
+        onClose={() => setReceipt(null)}
+        onSend={async (item) => {
+          const data = await api.post(`/donations/${item.id}/send-receipt`, {})
+          return `Receipt sent to ${data.sentTo}.`
+        }}
+      />
     </AdminPage>
   )
 }

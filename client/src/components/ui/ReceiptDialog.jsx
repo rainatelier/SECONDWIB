@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { peso } from '../../utils/format'
 import './ReceiptDialog.css'
 
@@ -58,7 +58,27 @@ function downloadReceipt(donation) {
   URL.revokeObjectURL(url)
 }
 
-function ReceiptDialog({ donation, onClose }) {
+function ReceiptDialog({ donation, onClose, onSend }) {
+  const [sending, setSending] = useState(false)
+  const [result, setResult] = useState(null) // { ok, text }
+
+  useEffect(() => {
+    setResult(null)
+    setSending(false)
+  }, [donation])
+
+  const send = async () => {
+    setSending(true)
+    setResult(null)
+    try {
+      setResult({ ok: true, text: await onSend(donation) })
+    } catch (error) {
+      setResult({ ok: false, text: error.message || 'Could not send the receipt.' })
+    } finally {
+      setSending(false)
+    }
+  }
+
   useEffect(() => {
     if (!donation) return undefined
 
@@ -107,6 +127,12 @@ function ReceiptDialog({ donation, onClose }) {
           </p>
         </div>
 
+        {result && (
+          <p className={`rcpt-result ${result.ok ? 'ok' : 'bad'}`} role="status">
+            {result.text}
+          </p>
+        )}
+
         <div className="rcpt-actions">
           <button type="button" className="rcpt-btn" onClick={onClose}>
             Close
@@ -114,6 +140,11 @@ function ReceiptDialog({ donation, onClose }) {
           <button type="button" className="rcpt-btn" onClick={() => downloadReceipt(donation)}>
             Download
           </button>
+          {onSend && (
+            <button type="button" className="rcpt-btn" onClick={send} disabled={sending}>
+              {sending ? 'Sending...' : 'Send to donor'}
+            </button>
+          )}
           <button type="button" className="rcpt-btn solid" onClick={() => window.print()}>
             Print
           </button>
