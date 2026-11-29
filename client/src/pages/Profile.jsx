@@ -2,10 +2,12 @@ import { useRef, useState } from 'react'
 import Icon from '../components/Icon'
 import { useAuth } from '../hooks/useAuth'
 import { api } from '../services/api'
+import { useToast } from '../hooks/useToast'
 import { BARANGAYS } from '../data/barangays'
 import { DAYS, SKILLS } from '../config/profile'
 import { ROLE_PILL, roleKind } from '../config/roles'
 import { resizeImage } from '../utils/image'
+import '../components/ui/ConfirmDialog.css'
 import './Profile.css'
 
 const normalize = (value) =>
@@ -32,9 +34,9 @@ function toggle(list, value) {
 
 function Profile() {
   const { user, updateUser } = useAuth()
+  const toast = useToast()
   const [form, setForm] = useState(() => toForm(user))
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [adding, setAdding] = useState(false)
   const [newBarangay, setNewBarangay] = useState('')
@@ -52,14 +54,13 @@ function Profile() {
 
   const handleSave = async () => {
     setError('')
-    setNotice('')
     setBusy(true)
 
     try {
       const data = await api.patch('/profile', form)
       updateUser(data.user)
       setForm(toForm(data.user))
-      setNotice('Profile saved.')
+      toast('Profile saved.', 'ok')
     } catch (err) {
       setError(err.message)
     } finally {
@@ -70,7 +71,6 @@ function Profile() {
   const handleCancel = () => {
     setForm(toForm(user))
     setError('')
-    setNotice('')
     setAdding(false)
   }
 
@@ -79,21 +79,20 @@ function Profile() {
     event.target.value = ''
 
     if (!file) return
-    if (!file.type.startsWith('image/') || file.size < 2000000) {
-      setError('Choose an image under 2 MB.')
+    if (!file.type.startsWith('image/') || file.size > 2000000) {
+      toast('Choose an image under 2 MB.', 'err')
       return
     }
 
     setError('')
-    setNotice('')
 
     try {
       const photo = await resizeImage(file)
       const data = await api.patch('/profile/photo', { photo })
       updateUser(data.user)
-      setNotice('Photo updated.')
+      toast('Photo updated.', 'ok')
     } catch (err) {
-      setError(err.message)
+      toast(err.message, 'err')
     }
   }
 
@@ -213,6 +212,7 @@ function Profile() {
               <label htmlFor="p-barangay">Barangay</label>
               <input
                 id="p-barangay"
+                className="sl"
                 list="profile-barangays"
                 value={form.barangay}
                 onChange={update('barangay')}
@@ -234,22 +234,27 @@ function Profile() {
             </div>
             <div className="field">
               <label htmlFor="p-role">Role</label>
-              <input id="p-role" readOnly value={roleLabel} />
+              <div className="pw">
+                <input id="p-role" readOnly value={roleLabel} />
+                <span className="pw-lock" aria-hidden="true">
+                  <Icon name="lock" />
+                </span>
+              </div>
             </div>
             <div className="field">
               <label htmlFor="p-since">Member since</label>
-              <input id="p-since" readOnly value={memberSince} />
+              <div className="pw">
+                <input id="p-since" readOnly value={memberSince} />
+                <span className="pw-lock" aria-hidden="true">
+                  <Icon name="lock" />
+                </span>
+              </div>
             </div>
           </div>
 
-          {error && (
+          {error && !adding && (
             <div className="form-error" role="alert">
               {error}
-            </div>
-          )}
-          {notice && (
-            <div className="form-success" role="status">
-              {notice}
             </div>
           )}
 
@@ -286,7 +291,9 @@ function Profile() {
 
             <div className="pref-label">Available on</div>
             <div className="days">
-              {DAYS.map((day, index) => (
+            {[1, 2, 3, 4, 5, 6, 0].map((index) => {
+              const day = DAYS[index]
+              return (
                 <button
                   key={day.name}
                   type="button"
@@ -302,7 +309,8 @@ function Profile() {
                 >
                   {day.letter}
                 </button>
-              ))}
+              )
+            })}
             </div>
 
             <div className="pref-label">Preferred barangays</div>
@@ -325,29 +333,74 @@ function Profile() {
                   {name}
                 </button>
               ))}
-              {adding ? (
-                <span className="add-row">
-                  <input
-                    list="profile-barangays"
-                    placeholder="Start typing..."
-                    aria-label="Barangay to add"
-                    autoFocus
-                    value={newBarangay}
-                    onChange={(event) => setNewBarangay(event.target.value)}
-                  />
-                  <button type="button" className="chip on" onClick={addBarangay}>
-                    Add
-                  </button>
-                </span>
-              ) : (
-                <button type="button" className="chip" onClick={() => setAdding(true)}>
-                  + Add
-                </button>
-              )}
+              <button type="button" className="chip" onClick={() => setAdding(true)}>
+                + Add
+              </button>
             </div>
           </section>
         )}
       </div>
+
+      {adding && (
+        <div className="modal-backdrop" onClick={() => setAdding(false)}>
+          <div
+            className="modal-box confirm-box pm"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Add barangay"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="pm-x"
+              aria-label="Close"
+              onClick={() => setAdding(false)}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="m15 9-6 6" />
+                <path d="m9 9 6 6" />
+              </svg>
+            </button>
+
+            <h2>Add barangay</h2>
+            <div className="field">
+              <label htmlFor="p-add">Barangay</label>
+              <input
+                id="p-add"
+                list="profile-barangays"
+                placeholder="Start typing..."
+                autoFocus
+                value={newBarangay}
+                onChange={(event) => setNewBarangay(event.target.value)}
+              />
+            </div>
+            {error && (
+              <div className="form-error" role="alert">
+                {error}
+              </div>
+            )}
+            <div className="confirm-actions">
+              <button type="button" className="btn out pill" onClick={() => setAdding(false)}>
+                Cancel
+              </button>
+              <button type="button" className="btn pill" onClick={addBarangay}>
+                Add
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   )
 }

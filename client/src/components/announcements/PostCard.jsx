@@ -1,4 +1,5 @@
 import { timeAgo } from '../../utils/announcementHelpers'
+import PostArt from './PostArt'
 
 function Heart() {
   return (

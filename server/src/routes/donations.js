@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { logActivity, notifyUser, notifyRoles } from '../db/notifications.js'
 import { requireAuth, requireRole } from '../middleware/auth.js'
 import {
   METHODS,
@@ -18,6 +19,8 @@ const DECISION_ERRORS = {
   NOT_DECIDED: [409, 'This donation is still pending.'],
   BAD_DECISION: [400, 'Choose a valid decision.'],
 }
+
+const peso = (value) => `₱${Number(value).toLocaleString('en-PH')}`
 
 function fail(res, status, code, message) {
   return res.status(status).json({ code, message })
@@ -67,6 +70,9 @@ router.post('/', requireRole('volunteer', 'organization'), (req, res) => {
     req.user.id
   )
 
+  notifyRoles(['admin'], `New ${peso(donation.amount)} donation from ${donation.donor}.`, '/admin/money')
+  notifyUser(req.user.id, `Your ${peso(donation.amount)} donation was sent. Waiting for the admin to confirm.`, '/volunteer/activities')
+  logActivity(`${req.user.name} sent a ${peso(donation.amount)} donation`)
   res.status(201).json({ donation })
 })
 
@@ -79,7 +85,14 @@ router.get('/', requireRole('admin'), (req, res) => {
 })
 
 router.post('/receive-all', requireRole('admin'), (req, res) => {
+  const pending = listDonations().filter((d) => d.status === 'Pending')
   receiveAllPending(req.user.id)
+  pending.forEach((d) =>
+    notifyUser(d.donatedBy, `Your ${peso(d.amount)} donation was marked received.`, '/volunteer/activities')
+  )
+  if (pending.length) {
+    logActivity(`${req.user.name} received ${pending.length} pending donation${pending.length > 1 ? 's' : ''}`)
+  }
   res.json({ donations: listDonations() })
 })
 
@@ -94,7 +107,11 @@ router.patch('/:id/decision', requireRole('admin'), (req, res) => {
     return fail(res, status, result.error, message)
   }
 
-  res.json({ donation: result.donation })
+  const d = result.donation
+  const verb = String(d.status).toLowerCase()
+  notifyUser(d.donatedBy, `Your ${peso(d.amount)} donation was marked ${verb}.`, '/volunteer/activities')
+  logActivity(`${req.user.name} marked a ${peso(d.amount)} donation as ${verb}`)
+  res.json({ donation: d })
 })
 
 export default router
