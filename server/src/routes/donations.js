@@ -1,8 +1,15 @@
-import { getUserById } from '../db/users.js'
-import { sendDonationReceipt } from '../utils/mailer.js'
 import { Router } from 'express'
 import { logActivity, notifyUser, notifyRoles } from '../db/notifications.js'
 import { requireAuth, requireRole } from '../middleware/auth.js'
+import { getUserById } from '../db/users.js'
+import { sendDonationReceipt } from '../utils/mailer.js'
+import {
+  receiptLinks,
+  receiptNumber,
+  receiptPage,
+  receiptRows,
+  verifyReceiptSignature,
+} from '../utils/receiptDoc.js'
 import {
   METHODS,
   createDonation,
@@ -27,6 +34,23 @@ const peso = (value) => `₱${Number(value).toLocaleString('en-PH')}`
 function fail(res, status, code, message) {
   return res.status(status).json({ code, message })
 }
+
+// Public, signed link from the receipt email: works without logging in.
+router.get('/receipt/:id/:sig', (req, res) => {
+  const id = Number(req.params.id)
+  const donation = Number.isInteger(id) ? listDonations().find((d) => d.id === id) : null
+
+  if (!donation || donation.status !== 'Received' || !verifyReceiptSignature(id, req.params.sig)) {
+    return res.status(404).type('text').send('This receipt link is not valid.')
+  }
+
+  const print = req.query.print === '1'
+  res.type('html')
+  if (!print) {
+    res.set('Content-Disposition', `attachment; filename="${receiptNumber(donation)}.html"`)
+  }
+  res.send(receiptPage(donation, { print }))
+})
 
 router.use(requireAuth)
 
@@ -98,16 +122,7 @@ router.post('/receive-all', requireRole('admin'), (req, res) => {
   res.json({ donations: listDonations() })
 })
 
-const pad = (id) => String(id).padStart(4, '0')
-
-const longDate = (iso) =>
-  new Date(iso).toLocaleDateString('en-PH', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'Asia/Manila',
-  })
-
+// Email the official receipt to the person who sent the donation.
 router.post('/:id/send-receipt', requireRole('admin'), async (req, res) => {
   const id = Number(req.params.id)
   const donation = Number.isInteger(id) ? listDonations().find((d) => d.id === id) : null
@@ -122,20 +137,16 @@ router.post('/:id/send-receipt', requireRole('admin'), async (req, res) => {
     return fail(res, 404, 'NO_EMAIL', 'This donor has no email address on file.')
   }
 
-  const number = `SW-R-${pad(donation.id)}`
+  const number = receiptNumber(donation)
 
   try {
     await sendDonationReceipt(donor.email, {
+      name: donor.name,
       number,
       amount: peso(donation.amount),
-      rows: [
-        ['Donor', donation.donor],
-        ['Payment method', donation.method],
-        ['Reference no.', donation.reference],
-        ['Transaction ID', `SW-TX-${pad(donation.id)}`],
-        ['Transaction date', longDate(donation.createdAt)],
-        ['Confirmed by', 'SECOND WAVE Admin'],
-      ],
+      rows: receiptRows(donation),
+      receiptHtml: receiptPage(donation),
+      ...receiptLinks(donation.id),
     })
   } catch (error) {
     console.error('receipt email failed:', error.message)

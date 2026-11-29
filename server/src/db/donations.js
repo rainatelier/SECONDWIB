@@ -3,6 +3,7 @@ import db from './index.js'
 export const METHODS = ['GCash', 'Maya QR', 'BDO Transfer']
 
 const findDonation = db.prepare('SELECT * FROM donations WHERE id = ?')
+const findAdminName = db.prepare('SELECT name FROM users WHERE id = ?')
 const allDonations = db.prepare(
   'SELECT * FROM donations ORDER BY created_at DESC, id DESC'
 )
@@ -49,6 +50,7 @@ function toDonation(row) {
     donatedBy: row.donated_by,
     createdAt: toIso(row.created_at),
     decidedAt: toIso(row.decided_at),
+    decidedByName: row.decided_by ? findAdminName.get(row.decided_by)?.name ?? null : null,
   }
 }
 

@@ -8,145 +8,183 @@
   padding: 16px;
   overflow: auto;
 }
+
 .rcpt {
+  position: relative;
   background: #fff;
   border-radius: 18px;
-  width: min(440px, 100%);
+  width: min(540px, 100%);
+  max-height: 92vh;
+  overflow: auto;
+  padding: 28px 30px 26px;
   box-shadow: 0 20px 60px rgba(58, 10, 14, 0.35);
   color: #3a0a0e;
   font-family: Inter, system-ui, sans-serif;
 }
-.rcpt-sheet {
-  padding: 26px 26px 8px;
+
+.rcpt-x {
+  position: absolute;
+  top: 18px;
+  right: 16px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #3a0a0e;
+  cursor: pointer;
+  display: block;
 }
+
+.rcpt-title {
+  margin: 0 0 14px;
+  font-size: 24px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.rcpt-box {
+  border: 2px dashed #3a0a0e;
+  border-radius: 16px;
+  padding: 18px 20px;
+  background: #fff;
+  margin-top: 6px;
+}
+
+.rcpt-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rcpt-logo {
+  width: 38px;
+  height: 34px;
+  flex: none;
+}
+
 .rcpt-head b {
-  font-size: 18px;
-  letter-spacing: 0.01em;
+  display: block;
+  font-size: 15px;
 }
+
 .rcpt-head i {
   font-style: normal;
   color: #d92b2b;
 }
+
 .rcpt-head small {
   display: block;
-  margin-top: 2px;
-  font-size: 12.5px;
+  font-size: 11px;
   color: #7a5c5e;
 }
-.rcpt-label {
-  margin-top: 18px;
-  font-size: 12px;
-  color: #7a5c5e;
-}
-.rcpt-no {
-  font-size: 22px;
+
+.rcpt-badge {
+  margin-left: auto;
+  display: inline-block;
+  padding: 3px 13px;
+  border-radius: 99px;
+  font-size: 11.5px;
   font-weight: 700;
+  color: #fff;
+  background: #2fa36b;
+  white-space: nowrap;
 }
+
 .rcpt-amount {
   font-size: 34px;
-  font-weight: 700;
-  margin: 8px 0 8px;
+  font-weight: 600;
   line-height: 1.1;
+  margin: 14px 0 4px;
 }
-.rcpt-badge {
-  display: inline-block;
-  background: #ddf0e6;
-  color: #1e7a4f;
-  border-radius: 99px;
+
+.rcpt-no {
   font-size: 12px;
-  font-weight: 700;
-  padding: 3px 12px;
+  color: #7a5c5e;
 }
+
 .rcpt dl {
-  margin: 16px 0 0;
-  border-top: 1px solid #ebdcdb;
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 8px 12px;
+  margin: 14px 0 0;
+  font-size: 13px;
 }
-.rcpt dl div {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 9px 0;
-  border-bottom: 1px solid #f3e9e8;
-  font-size: 13.5px;
+
+.rcpt-row {
+  display: contents;
 }
+
 .rcpt dt {
   color: #7a5c5e;
+  font-weight: 600;
 }
+
 .rcpt dd {
   margin: 0;
-  font-weight: 700;
-  text-align: right;
+  font-weight: 600;
+  word-break: break-word;
 }
+
 .rcpt-foot {
-  margin: 14px 0 8px;
-  font-size: 12px;
-  line-height: 1.5;
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid #ebdcdb;
+  font-size: 11.5px;
   color: #7a5c5e;
 }
+
+.rcpt-note {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: #3a0a0e;
+}
+
+.rcpt-note.ok {
+  color: #2fa36b;
+  font-weight: 600;
+}
+
+.rcpt-note.bad {
+  color: #b3122b;
+  font-weight: 600;
+}
+
 .rcpt-actions {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 10px;
-  padding: 14px 26px 22px;
+  margin-top: 16px;
 }
+
 .rcpt-btn {
-  height: 38px;
-  padding: 0 18px;
-  border-radius: 8px;
-  border: 1px solid #3a0a0e;
+  border: 0;
+  border-radius: 99px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
   background: #fff;
   color: #3a0a0e;
-  font-weight: 700;
-  font-size: 13px;
-  cursor: pointer;
+  box-shadow: inset 0 0 0 1px #3a0a0e;
 }
+
 .rcpt-btn.solid {
   background: #d92b2b;
-  border-color: #d92b2b;
   color: #fff;
+  box-shadow: none;
 }
-@media print {
-  body * {
-    visibility: hidden;
-  }
-  .rcpt-sheet,
-  .rcpt-sheet * {
-    visibility: visible;
-  }
-  .rcpt-overlay {
-    position: static;
-    background: none;
-    padding: 0;
-  }
-  .rcpt {
-    box-shadow: none;
-    width: 100%;
-  }
-  .rcpt-sheet {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-  }
-  .rcpt-actions {
-    display: none;
-  }
-}
-.rcpt-result {
-  margin: 4px 26px 0;
-  font-size: 12.5px;
-  font-weight: 600;
-}
-.rcpt-result.ok {
-  color: #1e7a4f;
-}
-.rcpt-result.bad {
-  color: #b3122b;
-}
+
 .rcpt-btn:disabled {
-  opacity: 0.6;
-  cursor: default;
+  opacity: 0.45;
+  cursor: not-allowed;
 }
-.rcpt-actions {
-  flex-wrap: wrap;
+
+@media (max-width: 520px) {
+  .rcpt dl {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .rcpt dd {
+    margin-bottom: 8px;
+  }
 }
