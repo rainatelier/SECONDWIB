@@ -14,6 +14,7 @@ import {
   METHODS,
   createDonation,
   decideDonation,
+  deleteRejectedDonation,
   listDonations,
   listDonationsByUser,
   receiveAllPending,
@@ -142,6 +143,7 @@ router.post('/:id/send-receipt', requireRole('admin'), async (req, res) => {
   try {
     await sendDonationReceipt(donor.email, {
       name: donor.name,
+      donor: donation.donor,
       number,
       amount: peso(donation.amount),
       rows: receiptRows(donation),
@@ -174,6 +176,17 @@ router.patch('/:id/decision', requireRole('admin'), (req, res) => {
   notifyUser(d.donatedBy, `Your ${peso(d.amount)} donation was marked ${verb}.`, '/volunteer/activities')
   logActivity(`${req.user.name} marked a ${peso(d.amount)} donation as ${verb}`)
   res.json({ donation: d })
+})
+
+router.delete('/:id', requireRole('admin'), (req, res) => {
+  const id = Number(req.params.id)
+  const result = Number.isInteger(id) ? deleteRejectedDonation(id) : { error: 'NOT_FOUND' }
+
+  if (result.error === 'NOT_FOUND') return fail(res, 404, 'NOT_FOUND', 'Donation not found.')
+  if (result.error) return fail(res, 409, result.error, 'Only rejected donations can be deleted.')
+
+  logActivity(`${req.user.name} deleted a rejected ${peso(result.donation.amount)} donation record`)
+  res.json({ ok: true })
 })
 
 export default router

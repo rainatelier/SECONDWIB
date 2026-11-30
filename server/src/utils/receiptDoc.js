@@ -161,8 +161,8 @@ export function receiptPage(donation, { print = false } = {}) {
 
   const greeting =
     !first || first === 'Anonymous'
-      ? 'Thank you for your kindness'
-      : `Thank you, ${esc(first)}`
+      ? 'Thank you, donor!'
+      : `Thank you, ${esc(first)}!`
 
   return `<!doctype html>
 <html lang="en">
@@ -496,7 +496,7 @@ export function receiptPage(donation, { print = false } = {}) {
     <!-- Receipt details -->
     <div class="body">
       <p class="thanks">
-        ${greeting}!
+        ${greeting}
       </p>
 
       <div class="amt">

@@ -10,7 +10,7 @@ function VolunteerHome() {
   return (
     <>
       <h1 className="page-title">
-        {getGreeting()}, {firstName}
+        {getGreeting()}, {firstName}!
       </h1>
       <p className="page-sub home-sub">Here is the latest from the Second Wave team.</p>
       <AnnouncementsHome mode="vol" />

@@ -89,6 +89,14 @@ export function decideDonation(id, decision, adminId) {
   return { donation: toDonation(findDonation.get(id)) }
 }
 
+export function deleteRejectedDonation(id) {
+  const row = findDonation.get(id)
+  if (!row) return { error: 'NOT_FOUND' }
+  if (row.status !== 'Rejected') return { error: 'NOT_REJECTED' }
+  db.prepare('DELETE FROM donations WHERE id = ?').run(id)
+  return { donation: toDonation(row) }
+}
+
 export function receiveAllPending(adminId) {
   receiveAll.run(adminId)
 }

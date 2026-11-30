@@ -27,6 +27,14 @@ function ReceiptIcon() {
   )
 }
 
+function TrashIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+    </svg>
+  )
+}
+
 function ShareIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -104,6 +112,10 @@ function MoneyDonation() {
         const data = await api.post('/donations/receive-all', {})
         setDonations(data.donations)
         setNotice('All pending donations marked as received.')
+      } else if (confirm.decision === 'delete') {
+        await api.delete(`/donations/${confirm.donation.id}`)
+        setDonations((current) => current.filter((item) => item.id !== confirm.donation.id))
+        setNotice('Rejected donation deleted from the records.')
       } else {
         const data = await api.patch(`/donations/${confirm.donation.id}/decision`, {
           decision: confirm.decision,
@@ -191,6 +203,11 @@ function MoneyDonation() {
       title: 'Undo this decision?',
       message: 'The donation goes back to Pending.',
       label: 'Undo',
+    },
+    delete: {
+      title: 'Delete this record?',
+      message: `${describe(confirm.donation ?? {})} will be removed from the records for good.`,
+      label: 'Delete',
     },
     all: {
       title: 'Confirm all as received?',
@@ -301,12 +318,23 @@ function MoneyDonation() {
                       </>
                     )}
                     {item.status === 'Rejected' && (
-                      <button
-                        className="lnk2"
-                        onClick={() => setConfirm({ donation: item, decision: 'undo' })}
-                      >
-                        Undo
-                      </button>
+                      <>
+                        <button
+                          className="lnk2"
+                          onClick={() => setConfirm({ donation: item, decision: 'undo' })}
+                        >
+                          Undo
+                        </button>{' '}
+                        <button
+                          className="dlb"
+                          title="Delete this record"
+                          aria-label="Delete this record"
+                          onClick={() => setConfirm({ donation: item, decision: 'delete' })}
+                        >
+                          <TrashIcon />
+                          Delete
+                        </button>
+                      </>
                     )}
                   </td>
                 </tr>
