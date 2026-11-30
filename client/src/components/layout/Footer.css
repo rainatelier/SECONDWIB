@@ -84,3 +84,20 @@
     grid-template-columns: 1fr;
   }
 }
+
+.footer-col button {
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #f3dad7;
+  text-align: left;
+  font: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.footer-col button:hover {
+  color: #fff;
+  text-decoration: underline;
+}

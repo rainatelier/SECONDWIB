@@ -138,3 +138,24 @@
 a.navbar-login {
   text-decoration: none;
 }
+
+.navbar-about-trigger {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #f3dad7;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.navbar-about-trigger:hover {
+  color: #fff;
+}
+
+@media (max-width: 900px) {
+  .navbar.open .navbar-about-trigger {
+    text-align: left;
+    font-size: 14px;
+  }
+}

@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Logo from '../Logo'
@@ -5,7 +6,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { homePathFor } from '../../config/roles'
 import './PublicNavbar.css'
 
-function PublicNavbar() {
+function PublicNavbar({ onAboutClick }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const { user, logout, openLogin, openSignup } = useAuth()
   const navigate = useNavigate()
@@ -15,6 +16,11 @@ function PublicNavbar() {
   const handleLogout = async () => {
     await logout()
     navigate('/')
+  }
+
+  const handleAboutClick = () => {
+    closeMenu()
+    onAboutClick?.()
   }
 
   return (
@@ -33,7 +39,13 @@ function PublicNavbar() {
         <a href="#home" onClick={closeMenu}>Home</a>
         <a href="#how" onClick={closeMenu}>How it works</a>
         <a href="#ways" onClick={closeMenu}>Ways to help</a>
-        <a href="#about" onClick={closeMenu}>About us</a>
+        <button
+          type="button"
+          className="navbar-about-trigger"
+          onClick={handleAboutClick}
+        >
+          About us
+        </button>
         <a href="#faq" onClick={closeMenu}>FAQ</a>
       </nav>
 
@@ -58,9 +70,11 @@ function PublicNavbar() {
             </button>
           </>
         )}
+
         <button
           className="navbar-toggle"
           aria-label="Menu"
+          aria-expanded={menuOpen}
           onClick={() => setMenuOpen(!menuOpen)}
         >
           ☰
