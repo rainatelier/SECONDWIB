@@ -6,6 +6,7 @@ import { BARANGAYS } from '../../data/barangays'
 import { STATUS_FLOW } from '../../config/needs'
 import { formatDate } from '../../utils/format'
 import BarangayMap from '../../components/map/BarangayMap'
+import Icon from '../../components/Icon'
 import './MapTracker.css'
 
 const STATUS_COLORS = {
@@ -65,6 +66,9 @@ function MapTracker() {
 
       <div className="toolbar">
         <div className="search-box">
+          <span className="map-ico">
+            <Icon name="search" />
+          </span>
           <input
             className="map-find"
             list="map-barangays"

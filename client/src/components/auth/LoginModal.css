@@ -130,3 +130,12 @@
 .forgot-row {
   margin: 0 0 4px;
 }
+
+.modal-backdrop {
+  background: rgba(58, 10, 14, 0.28);
+}
+
+.modal-box .modal-submit {
+  background: var(--red) !important;
+  color: #fff !important;
+}

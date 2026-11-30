@@ -33,6 +33,7 @@ function PublicNavbar() {
         <a href="#home" onClick={closeMenu}>Home</a>
         <a href="#how" onClick={closeMenu}>How it works</a>
         <a href="#ways" onClick={closeMenu}>Ways to help</a>
+        <a href="#about" onClick={closeMenu}>About us</a>
         <a href="#faq" onClick={closeMenu}>FAQ</a>
       </nav>
 

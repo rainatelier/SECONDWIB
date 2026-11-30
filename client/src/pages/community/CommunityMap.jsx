@@ -8,6 +8,7 @@ import { BARANGAYS } from '../../data/barangays'
 import { POLYGONS } from '../../data/barangayMap'
 import { STATUS_FLOW } from '../../config/needs'
 import { formatDate, peso } from '../../utils/format'
+import Icon from '../../components/Icon'
 import '../admin/MapTracker.css'
 import './CommunityMap.css'
 
@@ -89,6 +90,9 @@ function CommunityMap() {
 
       <div className="toolbar">
         <div className="search-box">
+          <span className="map-ico">
+            <Icon name="search" />
+          </span>
           <input
             className="map-find"
             list="community-map-barangays"
