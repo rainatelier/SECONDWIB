@@ -183,7 +183,7 @@
 
   /* Two ways to help */
   #pub .section.ways {
-    padding: calc(var(--u) * 36) 0 calc(var(--u) * 115);
+    padding: calc(var(--u) * 68) 0 calc(var(--u) * 83);
     background: #fff;
   }
   #pub .ways h2 {
