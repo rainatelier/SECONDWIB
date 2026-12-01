@@ -608,3 +608,68 @@ a.sidebar-profile {
 .account-link {
   font-weight: 400;
 }
+
+.sidebar {
+  padding-bottom: 20px;
+}
+
+.sidebar-account .sidebar-profile {
+  width: calc(100% - 38px);
+  margin: 0 19px 22px;
+  padding: 11px 14px;
+  gap: 12px;
+  min-height: 61px;
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+[data-kind='volunteer'] .sidebar-account .sidebar-profile {
+  background: #b35459;
+}
+
+[data-kind='community'] .sidebar-account .sidebar-profile {
+  background: #9c7e80;
+}
+
+.sidebar-account .sidebar-profile:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.sidebar-account .sidebar-avatar {
+  width: 40px;
+  height: 40px;
+  background: var(--maroon);
+  color: #fff;
+  font-size: 15px;
+  overflow: hidden;
+}
+
+.sidebar-account .sidebar-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sidebar-account .sidebar-name b {
+  font-size: 14px;
+  font-weight: 500;
+  max-width: 120px;
+}
+
+.sidebar-account .sidebar-name small {
+  font-size: 9px;
+  margin-top: 1px;
+}
+
+.sidebar.mini .sidebar-account .sidebar-profile {
+  width: 100%;
+  margin: 0 0 22px;
+  padding: 0;
+  min-height: 0;
+  background: none;
+}
+
+.sidebar-menu {
+  left: 19px;
+  bottom: calc(100% - 8px);
+}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 380" width="1280" height="380" role="img" aria-label="SECOND WAVE: report. rebuild. recover.">
+<rect width="1280" height="380" fill="#3A0A0E"/>
+<g transform="translate(64,44)">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 34 C14 34 20 10 30 10 C40 10 46 32 52 36" stroke="#F2A5A1" stroke-width="7"/>
+<path d="M44 38 C58 34 62 14 68 0 C74 14 78 34 92 38" stroke="#D92B2B" stroke-width="7"/>
+</g>
+<circle cx="68" cy="20" r="5" fill="#fff"/>
+<text x="112" y="24" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700" fill="#fff" letter-spacing="1">SECOND <tspan fill="#F2A5A1">WAVE</tspan></text>
+<text x="112" y="42" font-family="Inter,Arial,sans-serif" font-size="12" fill="#F3DAD7">report. rebuild. recover.</text>
+</g>
+<text x="64" y="168" font-family="Georgia,'Times New Roman',serif" font-size="54" font-weight="700" fill="#fff">Recovery doesn&#8217;t end</text>
+<text x="64" y="232" font-family="Georgia,'Times New Roman',serif" font-size="54" font-weight="700" fill="#fff">when the <tspan fill="#F2A5A1">emergency</tspan> does</text>
+<text x="64" y="272" font-family="Inter,Arial,sans-serif" font-size="17" fill="#F3DAD7">Post-disaster community recovery and resource coordination for Batangas City</text>
+<g transform="translate(860,60) scale(2.6)" opacity="0.95">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M4 34 C14 34 20 10 30 10 C40 10 46 32 52 36" stroke="#F2A5A1" stroke-width="7"/>
+<path d="M44 38 C58 34 62 14 68 0 C74 14 78 34 92 38" stroke="#D92B2B" stroke-width="7"/>
+</g>
+<circle cx="68" cy="20" r="5" fill="#fff"/>
+</g>
+<path d="M-260,380 L-260,318 C-195,292 -195,292 -130,318 S-65,328 0,318 C65,292 65,292 130,318 S195,328 260,318 C325,292 325,292 390,318 S455,328 520,318 C585,292 585,292 650,318 S715,328 780,318 C845,292 845,292 910,318 S975,328 1040,318 C1105,292 1105,292 1170,318 S1235,328 1300,318 C1365,292 1365,292 1430,318 S1495,328 1560,318 L1560,380 Z" fill="#F2A5A1" opacity="0.95"/>
+<path d="M-260,380 L-260,338 C-205,316 -205,316 -130,338 S-65,347 0,338 C55,316 55,316 130,338 S195,347 260,338 C315,316 315,316 390,338 S455,347 520,338 C575,316 575,316 650,338 S715,347 780,338 C835,316 835,316 910,338 S975,347 1040,338 C1095,316 1095,316 1170,338 S1235,347 1300,338 C1355,316 1355,316 1430,338 S1495,347 1560,338 L1560,380 Z" fill="#D92B2B" transform="translate(-90,0)"/>
+</svg>
