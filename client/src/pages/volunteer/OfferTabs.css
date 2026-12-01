@@ -18,3 +18,111 @@
 .tabs.offer-switch button.on {
   border-radius: 12px;
 }
+
+/* ---- Spacing and type exactly like the design (Donate goods and Donate money) ---- */
+.offer-grid {
+  gap: 20px;
+  align-items: start;
+}
+
+.offer-card {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: 18px;
+  border-radius: 16px;
+}
+
+.offer-card .step {
+  gap: 10px;
+  margin: 18px 0 10px;
+  font-size: 14px;
+}
+
+.offer-card .step span {
+  width: 20px;
+  height: 20px;
+  font-size: 12px;
+}
+
+.offer-card .amount-box {
+  padding: 12px 16px;
+  gap: 8px;
+  line-height: 37.7px;
+}
+
+.offer-card .chips {
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.offer-card .chips button {
+  padding: 7px 18px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.offer-card .chips button.on {
+  font-weight: 700;
+}
+
+.offer-card .check-row {
+  gap: 10px;
+  margin: 10px 0;
+  font-size: 13px;
+}
+
+.offer-card .check-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--red);
+}
+
+.offer-card .field {
+  margin-bottom: 14px;
+}
+
+.offer-card .field textarea {
+  display: block;
+  min-height: 84px;
+}
+
+.offer-card .hint {
+  margin-top: 4px;
+}
+
+.offer-card .md-mths {
+  gap: 12px;
+}
+
+.offer-card .submit-row {
+  gap: 16px;
+}
+
+.offer-card .submit-row .submit-offer {
+  margin-top: 0;
+  padding: 12px 30px;
+}
+
+.offer-side .card,
+.offer-side .info-card {
+  padding: 18px;
+  border-radius: 12px;
+}
+
+.offer-side .info-card h3 {
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+
+.offer-switch {
+  margin: 4px 0 16px;
+}
+
+.offer-switch button,
+.offer-switch button:focus,
+.offer-switch button:focus-visible,
+.offer-switch button:active {
+  outline: none;
+  box-shadow: none;
+}

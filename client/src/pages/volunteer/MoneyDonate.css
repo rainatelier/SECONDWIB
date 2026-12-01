@@ -1,3 +1,4 @@
+
 .amount-box {
   display: flex;
   align-items: center;
@@ -49,7 +50,7 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: var(--maroon);
+  background: #7a5c5e;
   color: #fff;
   font-weight: 700;
   display: grid;
@@ -81,4 +82,166 @@
 
 .submit-row .submit-offer {
   padding: 12px 30px;
+}
+
+/* Payment details */
+.pay-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.pay-qr {
+  width: 130px;
+  height: 130px;
+  border: 2px solid var(--maroon);
+  border-radius: 10px;
+  padding: 6px;
+  background: #fff;
+  flex: none;
+}
+
+.pay-kv {
+  font-size: 12px;
+  color: var(--maroon);
+}
+
+.pay-kv small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+  margin-top: 8px;
+}
+
+.pay-kv b {
+  font-size: 13px;
+}
+
+.pay-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+
+.pay-step {
+  display: flex;
+  gap: 10px;
+  margin: 8px 0;
+  font-size: 12px;
+}
+
+.pay-step b {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+}
+
+/* Payment method cards */
+.md-mths {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.md-mth {
+  position: relative;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  background: #fff;
+  color: var(--maroon);
+  cursor: pointer;
+}
+
+.md-mth.on {
+  border: 2px solid var(--red);
+  padding: 13px;
+  background: #fbe9e7;
+}
+
+.md-a {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.md-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #7a5c5e;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 12px;
+  flex: none;
+}
+
+.md-mth.on .md-badge {
+  background: var(--red);
+}
+
+.md-mth b {
+  display: block;
+  font-size: 14px;
+}
+
+.md-mth small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.md-mth p {
+  margin: 14px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.md-ck {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  display: none;
+  place-items: center;
+}
+
+.md-mth.on .md-ck {
+  display: grid;
+}
+
+.md-ck svg {
+  width: 12px;
+  height: 12px;
+}
+
+@media (max-width: 640px) {
+  .md-mths {
+    grid-template-columns: 1fr;
+  }
+
+  .pay-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .submit-row {
+    align-items: flex-start;
+  }
 }

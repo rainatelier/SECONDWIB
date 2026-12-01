@@ -1,35 +1,38 @@
 .offer-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 360px;
   gap: 20px;
   align-items: start;
-  margin-top: 18px;
+  margin-top: 0;
 }
 
 .offer-card h2 {
-  font-family: 'Fraunces', Georgia, serif;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: 18px;
+  line-height: 26px;
   font-weight: 700;
+  margin: 0;
 }
 
 .step {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 18px 0 12px;
+  margin: 18px 0 10px;
   font-weight: 700;
   font-size: 14px;
 }
 
 .step span {
-  width: 26px;
-  height: 26px;
+  width: 20px;
+  height: 20px;
+  flex: none;
   border-radius: 50%;
   background: var(--red);
   color: #fff;
   display: grid;
   place-items: center;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .field-row.three {
@@ -39,15 +42,21 @@
 .check-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   font-size: 13px;
-  margin: 4px 0 14px;
+  margin: 10px 0;
+}
+
+.check-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--red);
 }
 
 .handover {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .handover-option {
@@ -56,24 +65,26 @@
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 12px;
-  padding: 12px;
+  padding: 14px;
   color: var(--maroon);
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease;
 }
 
 .handover-option.on {
-  border: 2px solid var(--maroon);
-  padding: 11px;
-  background: #fbf0ee;
+  border: 2px solid var(--red);
+  padding: 13px;
+  background: #fbe9e7;
 }
 
 .handover-option .tick {
   position: absolute;
-  right: 8px;
-  top: 8px;
-  width: 18px;
-  height: 18px;
+  right: 10px;
+  top: 10px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  background: var(--maroon);
+  background: var(--red);
   color: #fff;
   display: none;
   place-items: center;
@@ -89,11 +100,32 @@
   stroke-width: 3;
 }
 
-.handover-icon svg {
-  width: 20px;
-  height: 20px;
-  display: block;
-  margin-bottom: 6px;
+.ho-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ho-top .handover-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #7a5c5e;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.ho-top .handover-icon svg {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.handover-option.on .handover-icon {
+  background: var(--red);
+  color: #fff;
 }
 
 .handover-option b {
@@ -109,26 +141,30 @@
 
 .handover-option p {
   font-size: 11.5px;
-  margin-top: 6px;
+  line-height: 1.5;
+  margin-top: 14px;
+  color: var(--muted);
 }
 
 .submit-offer {
-  margin-top: 6px;
-  padding: 12px 60px;
+  margin-top: 0;
+  padding: 12px 30px;
 }
 
 .offer-side {
   display: grid;
   gap: 14px;
+  min-width: 0;
 }
 
 .info-card {
   border-radius: 12px;
+  padding: 18px;
 }
 
 .info-card h3 {
   font-size: 14px;
-  margin-bottom: 8px;
+  margin: 0 0 6px;
 }
 
 .kv small {
@@ -170,6 +206,32 @@
   color: var(--maroon);
 }
 
+.how-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 8px 0;
+}
+
+.how-row b {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+}
+
+.accept-text {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
 .my-offers {
   list-style: none;
   margin: 0;
@@ -195,81 +257,6 @@
   font-size: 11.5px;
 }
 
-@media (max-width: 1100px) {
-  .offer-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 640px) {
-  .handover {
-    grid-template-columns: 1fr;
-  }
-
-  .field-row.three {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.ho-top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.ho-top .handover-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: #f3e6e5;
-  display: grid;
-  place-items: center;
-  flex: none;
-}
-
-.ho-top .handover-icon svg {
-  margin: 0;
-  width: 18px;
-  height: 18px;
-}
-
-.handover-option.on .handover-icon {
-  background: #fbd9d6;
-  color: var(--red);
-}
-
-.handover-option p {
-  margin-top: 10px;
-}
-
-/* ---- How to donate / What we accept ---- */
-.how-row {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  font-size: 12.5px;
-  line-height: 1.5;
-  margin: 8px 0;
-}
-
-.how-row b {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--red);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-size: 11px;
-}
-
-.accept-text {
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-/* ---- My offers table ---- */
 .offers-table-card {
   margin-top: 20px;
 }
@@ -302,72 +289,27 @@
   border-bottom: 0;
 }
 
-/* ---- Match the design: fixed 360px side column, tabs, hand-over cards ---- */
-.offer-grid {
-  grid-template-columns: minmax(0, 1fr) 360px;
-}
-
 @media (max-width: 1100px) {
   .offer-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.step {
-  margin: 18px 0 10px;
-}
+@media (max-width: 640px) {
+  .handover {
+    grid-template-columns: 1fr;
+  }
 
-.step span {
-  width: 20px;
-  height: 20px;
-  font-size: 12px;
-}
+  .field-row.three {
+    grid-template-columns: 1fr 1fr;
+  }
 
-.handover {
-  gap: 12px;
-}
+  .kv-row {
+    grid-template-columns: 1fr 1fr;
+  }
 
-.handover-option {
-  padding: 14px;
-  border-radius: 12px;
-}
-
-.handover-option.on {
-  border: 2px solid var(--red);
-  padding: 13px;
-  background: #fbe9e7;
-}
-
-.handover-option .tick {
-  right: 10px;
-  top: 10px;
-  width: 20px;
-  height: 20px;
-  background: var(--red);
-}
-
-.ho-top .handover-icon {
-  width: 32px;
-  height: 32px;
-  background: #7a5c5e;
-  color: #fff;
-}
-
-.handover-option.on .handover-icon {
-  background: var(--red);
-  color: #fff;
-}
-
-.handover-option p {
-  margin-top: 14px;
-  color: var(--muted);
-}
-
-.how-row {
-  font-size: 12px;
-}
-
-.how-row b {
-  width: 18px;
-  height: 18px;
+  .submit-offer {
+    width: 100%;
+    padding: 12px 24px;
+  }
 }
