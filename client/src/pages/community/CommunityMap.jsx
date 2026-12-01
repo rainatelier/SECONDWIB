@@ -1,26 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import Icon from '../../components/Icon'
 import Pill from '../../components/ui/Pill'
 import { useAuth } from '../../hooks/useAuth'
 import { useMyNeeds } from '../../hooks/useMyNeeds'
 import { api } from '../../services/api'
 import { BARANGAYS } from '../../data/barangays'
-import { POLYGONS } from '../../data/barangayMap'
+import BarangayMap from '../../components/map/BarangayMap'
 import { STATUS_FLOW } from '../../config/needs'
 import { formatDate, peso } from '../../utils/format'
-import Icon from '../../components/Icon'
 import '../admin/MapTracker.css'
 import './CommunityMap.css'
 
-const STATUS_COLORS = {
-  Reported: '#9a8a8c',
-  Verified: '#3b82c4',
-  'In Progress': '#e5a12b',
-  Resolved: '#2fa36b',
-}
-
-const LAND = ['#e4efe9', '#b2dcd1', '#7dc4b6', '#46b3a5']
-const DOT_ORDER = ['In Progress', 'Verified', 'Reported', 'Resolved']
 
 // The server stores UTC times as "YYYY-MM-DD HH:MM:SS".
 const asIso = (value) => `${String(value).replace(' ', 'T')}Z`
@@ -59,17 +50,6 @@ function CommunityMap() {
       setSelected(match)
       setSearch('')
     }
-  }
-
-  const ordered = [
-    ...POLYGONS.filter((poly) => poly.name !== selected),
-    ...POLYGONS.filter((poly) => poly.name === selected),
-  ]
-
-  const outline = (name) => {
-    if (name === selected) return { stroke: '#3a0a0e', strokeWidth: 6 }
-    if (name === own) return { stroke: '#d92b2b', strokeWidth: 5 }
-    return undefined
   }
 
   return (
@@ -176,77 +156,12 @@ function CommunityMap() {
           </button>
         </aside>
 
-        <div className="map-box">
-          <svg
-            viewBox="0 0 800 500"
-            role="img"
-            aria-label="Schematic map of Batangas City barangays"
-          >
-            {ordered.map((poly) => (
-              <path
-                key={poly.name}
-                d={poly.path}
-                fill={LAND[Math.min(statusesOf(poly.name).length, 3)]}
-                style={outline(poly.name)}
-                tabIndex={0}
-                role="button"
-                aria-label={`${poly.name}${poly.name === own ? ' (your barangay)' : ''}`}
-                onClick={() => setSelected(poly.name)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') setSelected(poly.name)
-                }}
-              />
-            ))}
-
-            {POLYGONS.map((poly) => {
-              const dots = [...statusesOf(poly.name)]
-                .sort((a, b) => DOT_ORDER.indexOf(a) - DOT_ORDER.indexOf(b))
-                .slice(0, 3)
-
-              return (
-                <g key={poly.name}>
-                  <text
-                    x={poly.x}
-                    y={poly.y - 26}
-                    textAnchor="middle"
-                    fontSize="12.5"
-                    fontWeight="700"
-                    fill="#3a0a0e"
-                    style={{ pointerEvents: 'none' }}
-                  >
-                    {poly.name}
-                    {poly.name === own ? ' ★' : ''}
-                  </text>
-                  {dots.map((status, index) => (
-                    <circle
-                      key={index}
-                      cx={poly.x + (index - (dots.length - 1) / 2) * 24}
-                      cy={poly.y - 4}
-                      r="8.5"
-                      fill={STATUS_COLORS[status]}
-                      onClick={() => setSelected(poly.name)}
-                    >
-                      <title>{status}</title>
-                    </circle>
-                  ))}
-                </g>
-              )
-            })}
-            <text
-              x="690"
-              y="470"
-              textAnchor="middle"
-              fontSize="15"
-              fill="#7a5c5e"
-            >
-              Batangas Bay
-            </text>
-          </svg>
-          <p className="map-note">
-            Schematic map of 12 barangays. Use “Find barangay” to see totals for
-            any of the 105 barangays in the side panel.
-          </p>
-        </div>
+        <BarangayMap
+          selected={selected}
+          onSelect={setSelected}
+          statusesOf={statusesOf}
+          own={own}
+        />
       </div>
     </>
   )

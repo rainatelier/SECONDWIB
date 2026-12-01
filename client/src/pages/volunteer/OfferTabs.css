@@ -1,3 +1,20 @@
 .offer-switch {
   margin-top: 14px;
 }
+
+.tabs.offer-switch {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  margin: 4px 0 16px;
+}
+
+.tabs.offer-switch button {
+  padding: 11px 36px;
+  border-radius: 0;
+}
+
+.tabs.offer-switch button.on {
+  border-radius: 12px;
+}

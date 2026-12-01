@@ -14,6 +14,13 @@ import {
 import { formatDate } from '../../utils/format'
 import './OfferItems.css'
 
+const HOW_TO = [
+  'Enter the item, quantity and condition. Add your name and a message if you like.',
+  'Choose how to hand it over: drop-off, pick-up or deliver to a barangay.',
+  'Pick a date, add a contact number and submit.',
+  'Wait for an admin to accept it. Accepted items are added to Inventory.',
+]
+
 const makeForm = (user) => ({
   item: '',
   category: '',
@@ -185,14 +192,15 @@ function OfferItems() {
                 aria-pressed={form.handover === option.value}
                 onClick={() => setForm({ ...form, handover: option.value })}
               >
-                <span className="tick">
-                  <Icon name="check" />
+                <span className="ho-top">
+                  <span className="handover-icon">
+                    <Icon name={option.icon} />
+                  </span>
+                  <span>
+                    <b>{option.value}</b>
+                    <small>{option.place}</small>
+                  </span>
                 </span>
-                <span className="handover-icon">
-                  <Icon name={option.icon} />
-                </span>
-                <b>{option.value}</b>
-                <small>{option.place}</small>
                 <p>{option.text}</p>
               </button>
             ))}
@@ -302,33 +310,66 @@ function OfferItems() {
           </section>
 
           <section className="card info-card">
-            <h3>Your recent offers</h3>
-            {offers.length ? (
-              <ul className="my-offers">
-                {offers.slice(0, 5).map((offer) => (
-                  <li key={offer.id}>
-                    <div>
-                      <b>
-                        {offer.quantity} {offer.unit} · {offer.item}
-                      </b>
-                      <small>
-                        {formatDate(offer.createdAt)}
-                        {offer.reason && ` · ${offer.reason}`}
-                      </small>
-                    </div>
-                    <Pill value={offer.status} />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="empty">
-                <b>No offers yet</b>
-                Your offers will appear here.
+            <h3>How to donate goods</h3>
+            {HOW_TO.map((text, index) => (
+              <div className="how-row" key={text}>
+                <b>{index + 1}</b>
+                <span>{text}</span>
               </div>
-            )}
+            ))}
+          </section>
+
+          <section className="card info-card">
+            <h3>What we accept</h3>
+            <p className="accept-text">
+              Food · Water · Clothing · Hygiene kits · Medicines
+              <br />
+              Blankets · Tents. Please do not send expired food or damaged items.
+            </p>
           </section>
         </div>
       </div>
+
+      <section className="card info-card offers-table-card">
+        <h3>My offers</h3>
+        <div className="offers-scroll">
+          <table className="offers-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Item</th>
+                <th>Quantity</th>
+                <th>Hand-over</th>
+                <th>Shown as</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {offers.map((offer) => (
+                <tr key={offer.id}>
+                  <td>{formatDate(offer.createdAt)}</td>
+                  <td>
+                    <b>{offer.item}</b>
+                  </td>
+                  <td>
+                    {offer.quantity} {offer.unit}
+                  </td>
+                  <td>{offer.handover || 'Drop-off'}</td>
+                  <td>{offer.donor}</td>
+                  <td>
+                    <Pill value={offer.status} />
+                  </td>
+                </tr>
+              ))}
+              {!offers.length && (
+                <tr>
+                  <td colSpan="6">No offers yet.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </>
   )
 }

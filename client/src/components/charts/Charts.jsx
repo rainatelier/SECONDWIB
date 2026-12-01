@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import {
+  Area,
+  ComposedChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -25,16 +27,24 @@ const SHORT = {
 }
 
 const STATUS_COLORS = {
-  Pending: '#d92b2b',
+  Pending: '#9a8a8c',
   'In Progress': '#e5a12b',
   Resolved: '#2fa36b',
 }
 
 const AXIS_TICK = { fontSize: 11, fill: '#7a5c5e' }
 
-const ALLOCATION_COLORS = ['#d92b2b', '#3a0a0e', '#f2a5a1', '#e5a12b', '#2fa36b', '#3b82c4']
+const ALLOCATION_COLORS = [
+  '#d92b2b',
+  '#3a0a0e',
+  '#f2a5a1',
+  '#e5a12b',
+  '#2fa36b',
+  '#3b82c4',
+]
 
-const fullPeso = (value) => `₱${Number(value).toLocaleString('en-PH')}`
+const fullPeso = (value) =>
+  `₱${Number(value).toLocaleString('en-PH')}`
 
 function shortPeso(value) {
   const amount = Number(value)
@@ -65,14 +75,14 @@ export function StatusDonut({ data, total }) {
   return (
     <div className="donut">
       <div className="donut-chart">
-        <ResponsiveContainer width="100%" height={200}>
-          <PieChart>
+        <ResponsiveContainer width="100%" height={240}>
+          <PieChart margin={{ top: 4, right: 4, bottom: 4, left: 4 }}>
             <Pie
               data={data}
               dataKey="value"
               nameKey="name"
-              innerRadius={58}
-              outerRadius={86}
+              innerRadius={72}
+              outerRadius={108}
               paddingAngle={2}
               stroke="none"
             >
@@ -103,6 +113,18 @@ export function StatusDonut({ data, total }) {
   )
 }
 
+function TrendTip({ active, payload }) {
+  if (!active || !payload?.length) return null
+  const row = payload[0].payload
+  return (
+    <div className="trend-tip">
+      <b>{row.title ?? row.label}</b>
+      <span><i style={{ background: '#3a0a0e' }} />Reported <em>{row.reported}</em></span>
+      <span><i style={{ background: '#2fa36b' }} />Resolved <em>{row.resolved}</em></span>
+    </div>
+  )
+}
+
 export function TrendLine({ data }) {
   const [hidden, setHidden] = useState({})
   const [pickedTitle, setPickedTitle] = useState(null)
@@ -116,22 +138,41 @@ export function TrendLine({ data }) {
   }
 
   const picked = data.find((item) => item.title === pickedTitle)
+  const reported = data.reduce((sum, item) => sum + item.reported, 0)
+  const resolved = data.reduce((sum, item) => sum + item.resolved, 0)
+  const peak = data.reduce((best, item) => (item.reported > best.reported ? item : best), data[0])
+  const rate = reported ? Math.round((resolved / reported) * 100) : 0
 
   return (
     <>
-      <ResponsiveContainer width="100%" height={240}>
-        <LineChart
+      <div className="trend-stats">
+        <div><small>Reported</small><b>{reported}</b></div>
+        <div className="g"><small>Resolved</small><b>{resolved}</b></div>
+        <div><small>Resolution</small><b>{rate}%</b></div>
+        <div><small>Busiest</small><b>{peak?.reported ? peak.label : '-'}</b></div>
+      </div>
+
+      <ResponsiveContainer width="100%" height={280}>
+        <ComposedChart
           data={data}
-          margin={{ top: 8, right: 12, left: -18, bottom: 0 }}
+          margin={{ top: 10, right: 16, left: -18, bottom: 0 }}
           style={{ cursor: 'pointer' }}
           onClick={pickPoint}
         >
+          <defs>
+            <linearGradient id="tgR" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#3a0a0e" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#3a0a0e" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="tgG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#2fa36b" stopOpacity="0.3" />
+              <stop offset="100%" stopColor="#2fa36b" stopOpacity="0" />
+            </linearGradient>
+          </defs>
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#ebdcdb" />
           <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={false} />
           <YAxis allowDecimals={false} tick={AXIS_TICK} tickLine={false} axisLine={false} />
-          <Tooltip
-            labelFormatter={(label, items) => items?.[0]?.payload?.title ?? label}
-          />
+          <Tooltip content={<TrendTip />} cursor={{ stroke: '#d92b2b', strokeDasharray: '4 4' }} />
           <Legend
             iconType="circle"
             wrapperStyle={{ fontSize: 12, cursor: 'pointer' }}
@@ -140,43 +181,37 @@ export function TrendLine({ data }) {
               <span style={{ opacity: hidden[entry.dataKey] ? 0.4 : 1 }}>{value}</span>
             )}
           />
-          <Line
+          <Area
             name="Reported"
             dataKey="reported"
-            type="monotone"
+            type="linear"
             stroke="#3a0a0e"
             strokeWidth={2.5}
-            dot={{ r: 3 }}
-            activeDot={{ r: 6 }}
+            fill="url(#tgR)"
+            dot={{ r: 4, fill: '#fff', stroke: '#3a0a0e', strokeWidth: 2 }}
+            activeDot={{ r: 7, fill: '#3a0a0e', stroke: '#fff', strokeWidth: 2 }}
             hide={Boolean(hidden.reported)}
           />
-          <Line
+          <Area
             name="Resolved"
             dataKey="resolved"
-            type="monotone"
+            type="linear"
             stroke="#2fa36b"
             strokeWidth={2.5}
-            dot={{ r: 3 }}
-            activeDot={{ r: 6 }}
+            fill="url(#tgG)"
+            dot={{ r: 4, fill: '#fff', stroke: '#2fa36b', strokeWidth: 2 }}
+            activeDot={{ r: 7, fill: '#2fa36b', stroke: '#fff', strokeWidth: 2 }}
             hide={Boolean(hidden.resolved)}
           />
-        </LineChart>
+        </ComposedChart>
       </ResponsiveContainer>
 
       {picked ? (
         <div className="trend-pick">
           <b>{picked.title}</b>
-          <span>
-            <i style={{ background: '#3a0a0e' }} />
-            Reported {picked.reported}
-          </span>
-          <span>
-            <i style={{ background: '#2fa36b' }} />
-            Resolved {picked.resolved}
-          </span>
-          <button type="button" aria-label="Clear selection" onClick={() => setPickedTitle(null)}>
-            ×
-          </button>
+          <span><i style={{ background: '#3a0a0e' }} />Reported {picked.reported}</span>
+          <span><i style={{ background: '#2fa36b' }} />Resolved {picked.resolved}</span>
+          <button type="button" aria-label="Clear selection" onClick={() => setPickedTitle(null)}>×</button>
         </div>
       ) : (
         <div className="trend-hint">
@@ -219,14 +254,14 @@ export function AllocationDonut({ data }) {
   return (
     <div className="donut">
       <div className="donut-chart">
-        <ResponsiveContainer width="100%" height={200}>
-          <PieChart>
+        <ResponsiveContainer width="100%" height={240}>
+          <PieChart margin={{ top: 4, right: 4, bottom: 4, left: 4 }}>
             <Pie
               data={data}
               dataKey="amount"
               nameKey="barangay"
-              innerRadius={58}
-              outerRadius={86}
+              innerRadius={72}
+              outerRadius={108}
               paddingAngle={2}
               stroke="none"
             >

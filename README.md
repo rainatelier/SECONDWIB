@@ -1,157 +1,196 @@
-# SECOND WAVE
+<div align="center">
 
-**A Post-Disaster Community Recovery and Resource Coordination System**
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:7A1F2B,100:D92B2B&height=190&section=header&text=SECOND%20WAVE&fontColor=ffffff&fontSize=56&desc=report.%20rebuild.%20recover.&descSize=18&descAlignY=72" alt="SECOND WAVE" />
 
-IT 314 Web Systems and Technologies · Final Project 2026 · Academic track: Business Analytics
-College of Informatics and Computing Sciences, Batangas State University – Alangilan
+### A Post-Disaster Community Recovery and Resource Coordination System
 
-SECOND WAVE is a web-based platform that supports communities during the recovery phase after a disaster. Community members report what they still need, volunteers and organizations offer goods and record donations, and administrators verify, coordinate and monitor recovery activities through a dashboard.
+*Help keeps arriving, wave after wave.*
 
-## Tech stack
+![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js_22+-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express_5-000000?style=for-the-badge&logo=express&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
+![React Router](https://img.shields.io/badge/React_Router_7-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white)
+![Recharts](https://img.shields.io/badge/Recharts-22B5BF?style=for-the-badge&logo=chartdotjs&logoColor=white)
+![Nodemailer](https://img.shields.io/badge/Nodemailer-0F9DCE?style=for-the-badge&logo=gmail&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![ESLint](https://img.shields.io/badge/ESLint-4B32C3?style=for-the-badge&logo=eslint&logoColor=white)
+![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
+![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
+
+**IT 314 Web Systems and Technologies · IT 312 Systems Integration and Architecture · Final Project 2026**
+Academic track: Business Analytics · BatStateU IT-BA-3101
+College of Informatics and Computing Sciences, Batangas State University, Alangilan
+
+</div>
+
+---
+
+## 📖 About
+
+Disasters do not end when the storm passes. **SECOND WAVE** supports the **recovery phase**: community members report what they still need, volunteers and organizations offer goods and money, and administrators verify, coordinate and monitor everything from one dashboard, across all **105 barangays of Batangas City**.
+
+> ⚠️ **Scope.** SECOND WAVE is **not** an emergency warning or alert system, a rescue or dispatch platform, a replacement for government disaster agencies, an online banking or payment platform, or a nationwide disaster management system. Monetary donations are only **recorded and monitored**; actual transactions stay with the authorized channels of the organizations concerned.
+
+## ✨ Features
+
+### 🌐 Public
+- Landing page built from the Figma design: hero, 105-barangay marquee, **How it works**, **Two ways to help**, **About us**, FAQ and footer
+- Sign up (password rules, email verification code), login, logout, forgot password (email code)
+
+### 🏘️ Community Member
+- **Report a Need** with confirmation, **My Reports**, withdraw a report while it is still *Reported*
+- **Barangay Map**: real satellite / light map of Batangas City with every barangay boundary, status colors and a find-barangay search
+- Announcements, Programs (join / leave with slot limits), Help, Messages with the Admin (chat widget), My Profile and notifications
+
+### 🤝 Volunteer / Organization
+- **Offer Items** (goods) and **Donate money**, with *How it works*, *What we accept* and a **My offers** table
+- Official **donation receipts** (`SW-RCP-YYYY-NNNN`): downloadable, emailed, and verifiable through a signed public link
+- My Activities calendar, Programs, Announcements, Messages, notifications and profile
+
+### 🛡️ Admin
+- **Dashboard**: KPIs, charts, community needs by area, recent activity
+- **Needs List**: search, filters, status updates, CSV export
+- **Map Tracker**: interactive Batangas City map (Satellite / Map), zoom and pan, per-barangay status, find barangay and status filter
+- **Recent Offer**: accept, reject with reason, undo · **Inventory**: stock status updated automatically
+- **Money Donation**: confirm, reject, undo, **delete rejected records**, receipts by email
+- **Coordination**: assign inventory to needs (stock is deducted) and record money distributions
+- **Announcements** (posts with photos, pinned banner, drafts, likes, scheduled events), **Users** (approve organizations, suspend, reactivate, change role), **Messages** inbox
+- Notification bell with *Needs attention* and *Recent* activity; account chip with **Sign out** at the bottom of the sidebar
+
+## 🗺️ The map
+
+Boundaries come from the **PSA / PSGC** barangay data for Batangas City (105 barangays), drawn as SVG over **Esri** satellite or light-gray tiles. Labels are fitted inside each barangay, the city is highlighted and the surroundings are faded, and zoom and pan are kept within the city.
+
+## 🧱 Tech stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | React, Vite, React Router, plain CSS, Recharts |
-| Backend | Node.js, Express.js (REST API) |
-| Database | SQLite (Node.js built-in `node:sqlite`) |
-| Security | bcrypt password hashing, JWT in an `httpOnly` cookie, role checks on every protected route |
+| Frontend | React 19, Vite, React Router 7, Recharts, plain CSS |
+| Backend | Node.js 22.13+, Express 5 (REST API) |
+| Database | SQLite via the built-in `node:sqlite` |
+| Security | `bcryptjs` password hashing, JWT in an `httpOnly` cookie, role checks on every protected route, HMAC-signed receipt links |
+| Email | Nodemailer (Gmail SMTP) with inline-image HTML receipts |
+| Maps | PSA / PSGC boundaries, Esri tiles |
 
-## Features
-
-Status as of November 23, 2026.
-
-| Feature | Status |
-|---|---|
-| Landing page (hero, 105-barangay marquee, How it works, Two ways, FAQ) | Done |
-| Sign Up with password rules and email verification code | Done (verification code is shown in demo mode; real email sending is planned) |
-| Login, logout and session | Done |
-| Role-based interfaces: Admin, Volunteer/Organization, Community Member | Done |
-| Report a Need (with confirmation) and My Reports | Done |
-| Admin Needs List: search, filters, status updates, CSV export | Done |
-| Admin Dashboard: KPIs, charts, community needs by area, recent activity | Done (donations, offers and inventory cards are planned) |
-| Offer Items (volunteer goods offers) | Done |
-| Recent Offer: accept, reject with reason, undo | Done |
-| Inventory (stock status, updated when offers are accepted) | Done (add and edit are planned) |
-| Users: approve organizations, suspend, reactivate, change role | Done |
-| Money Donation (record and confirm only) | Done (dashboard total is planned) |
-| Coordination and distribution (assign inventory to needs, stock is deducted) | Done |
-| Location-based map tracker (schematic map of 12 barangays) | Done |
-| Announcements (posts with photos, pinned banner, drafts, likes, scheduled donations and events, Join and Remind me) | Done |
-| Programs (community, join and leave with slot limits) | Done |
-| My Activities (volunteer calendar of joined events) | Done |
-| Messages | Planned | ng | Messages (admin inbox and member chat widget) | Done |
-| Real email delivery and Forgot password | Planned |
-
-## Scope and limitations
-
-SECOND WAVE is **not** an emergency warning or alert system, a rescue or dispatch platform, a replacement for government disaster response agencies, a direct financial transaction or online banking platform, or a nationwide disaster management system. Monetary donations are only recorded and monitored. Actual financial transactions remain under the authorized channels of the concerned organizations.
-
-## Project structure
+## 📁 Project structure
 
 ```
-2NDWIB/
-├── client/                 React frontend
+SECONDWAVE/
+├── client/                  React frontend
 │   └── src/
-│       ├── components/     layout, landing, auth, charts and reusable UI
-│       ├── pages/          admin, volunteer, community and public pages
-│       ├── config/         roles, navigation, validation rules
-│       ├── context/        authentication state
-│       ├── hooks/          shared data hooks
-│       ├── routes/         protected route guard
-│       ├── services/       API helper
-│       └── utils/          formatting and CSV helpers
-└── server/                 Express backend
+│       ├── components/      layout, landing, auth, map, charts, UI kit
+│       ├── pages/           admin, volunteer, community, public
+│       ├── config/          roles, navigation, validation
+│       ├── context/ hooks/  auth state and shared hooks
+│       ├── routes/          protected route guard
+│       └── services/ utils/ API helper, formatting, CSV
+└── server/                  Express backend
     └── src/
-        ├── db/             schema, queries and seed scripts
-        ├── routes/         API endpoints
-        ├── middleware/     authentication and role checks
-        ├── data/           reference data (barangays)
-        └── utils/          mailer
+        ├── db/              schema, queries, seed
+        ├── routes/          API endpoints
+        ├── middleware/      auth and role checks
+        ├── data/            barangay reference data
+        └── utils/           mailer, receipts, email assets
 ```
 
-## Getting started
+## 🚀 Getting started
 
 **Requirements:** Node.js 22.13 or newer (24 LTS recommended) and Git.
 
-### 1. Clone
-
-```
-git clone https://github.com/rainatelier/2NDWIB.git
-cd 2NDWIB
+```bash
+git clone https://github.com/rainatelier/SECONDWAVEIB.git
+cd SECONDWAVEIB
 ```
 
-### 2. Backend
+**1. Backend**
 
-```
+```bash
 cd server
 npm install
 ```
 
-Create `server/.env` (see `.env.example`) and set a secret key. You can generate one with:
+Create `server/.env` (see `.env.example`):
 
-```
+```bash
 node -e "console.log('JWT_SECRET=' + require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Then create the database with demo data and start the server:
-
-```
-npm run seed
-npm run dev
+```bash
+npm run seed     # creates the database with test accounts and sample data
+npm run dev      # http://localhost:3001
 ```
 
-The API runs at `http://localhost:3001`. Running `npm run seed` again resets the database to the demo data.
+**2. Frontend** (second terminal)
 
-### 3. Frontend
-
-Open a second terminal:
-
-```
+```bash
 cd client
 npm install
-npm run dev
+npm run dev      # http://localhost:5173 (proxies /api to the backend)
 ```
 
-The app runs at `http://localhost:5173` and forwards `/api` requests to the backend.
+> `npm run seed` again resets the database to the demo data.
 
-### Troubleshooting (Windows)
+### Environment variables
 
-- If PowerShell blocks `npm`, run `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`.
-- If Vite reports a missing native binding, delete `node_modules` and `package-lock.json` in `client/` and run `npm install` again.
-- A Node.js warning that SQLite is experimental is expected.
+| Variable | Purpose |
+|---|---|
+| `JWT_SECRET` | Required. Signs login cookies and receipt links |
+| `MAIL_MODE=smtp` | Send real email. Leave unset and emails print in the server console |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Gmail SMTP (use a 16-character app password) |
+| `PUBLIC_URL` | Public address of the site, used in receipt links |
+| `PORT` | Server port (default `3001`) |
+| `DATA_DIR` | Folder for the SQLite file (point to a persistent disk) |
+| `NODE_ENV=production` | Secure cookies |
 
-## Demo accounts
+## ☁️ Deployment
 
-Created by `npm run seed` for testing and presentation. Real users register through Sign Up.
+One service runs everything: the server also serves the built client.
+
+```bash
+cd client && npm install && npm run build
+cd ../server && npm install && npm run seed && npm start
+```
+
+On a host such as Render: build command `cd client && npm install && npm run build && cd ../server && npm install`, start command `cd server && npm run seed && npm start` (seed only once), Node 22+, and the environment variables above. Add a persistent disk and set `DATA_DIR` to keep data between restarts. Never commit `.env` or the database.
+
+## 🔑 Demo accounts
+
+Created by `npm run seed`.
 
 | Role | Username | Password |
 |---|---|---|
-| Admin | `annika` | `Annika@2026` |
-| Volunteer | `summer` | `Summer@2026` |
-| Community Member | `alyka` | `Alyka@2026` |
+| 🛡️ Admin | `annika` | `Annika@2026` |
+| 🤝 Volunteer | `summer` | `Summer@2026` |
+| 🏘️ Community | `alyka` | `Alyka@2026` |
 
-Additional test accounts: `greencross` (organization awaiting approval), `pedro` (email not verified), `liza` (suspended) and `barangayuno` (community). Their password is `Temp@1234`, except `barangayuno` (`Barangay@123`).
+Others: `greencross` (organization awaiting approval), `pedro` (email not verified), `liza` (suspended): password `Temp@1234`; `barangayuno` (community): `Barangay@123`.
 
-## API overview
+## 🔌 API overview
 
 | Area | Endpoints |
 |---|---|
-| Auth | `POST /api/auth/register`, `verify`, `resend`, `login`, `logout`, `GET /api/auth/me` |
-| Needs | `POST /api/needs`, `GET /api/needs/mine`, `GET /api/needs` (admin), `PATCH /api/needs/:id/status` (admin) |
-| Offers | `POST /api/offers`, `GET /api/offers/mine`, `GET /api/offers` (admin), `PATCH /api/offers/:id/decision` (admin) |
-| Inventory | `GET /api/inventory` (admin) |
-| Users | `GET /api/users` (admin), `PATCH /api/users/:id/status`, `PATCH /api/users/:id/role` |
-| Dashboard | `GET /api/dashboard?range=7d\|30d\|90d\|all` (admin) |
-| Donations | `POST /api/donations`, `GET /api/donations/mine`, `GET /api/donations` (admin), `PATCH /api/donations/:id/decision`, `POST /api/donations/receive-all` |
-| Distributions | `GET /api/distributions` (admin), `POST /api/distributions` (admin) |
-| Announcements | `GET/POST /api/announcements/posts`, `PATCH/DELETE /api/announcements/posts/:id`, `POST /api/announcements/posts/:id/like`, `GET/POST /api/announcements/events`, `DELETE /api/announcements/events/:id`, `GET /api/announcements/events/joined`, `POST /api/announcements/events/:id/join`, `POST /api/announcements/events/:id/remind` |
-| Programs | `GET /api/programs`, `POST /api/programs/:id/join` |
-| Messages | `GET /api/messages/unread`, `GET /api/messages/threads`, `GET/POST /api/messages/threads/:userId`, `POST /api/messages/threads/:userId/read`, `GET/POST /api/messages/mine`, `POST /api/messages/mine/read` |
+| Auth | `register`, `verify`, `resend`, `forgot`, `reset`, `login`, `logout`, `GET /me` under `/api/auth` |
+| Needs | `/api/needs` (create, mine, list, status, map, history, withdraw) |
+| Offers | `/api/offers` (create, mine, list, decision) |
+| Donations | `/api/donations` (create, mine, list, decision, receive-all, `DELETE /:id` for rejected), receipts |
+| Inventory · Distributions | `/api/inventory`, `/api/distributions`, `/api/money-distributions` |
+| Users · Dashboard | `/api/users`, `/api/dashboard` |
+| Announcements · Programs | `/api/announcements`, `/api/programs` |
+| Messages · Notifications · Profile | `/api/messages`, `/api/notifications`, `/api/profile` |
 
-## Team
+## 👥 Team **SECOND WAVE**
 
 | Member | Role |
 |---|---|
 | Summer Rain F. De Ocampo | (add role) |
 | Annika M. Dimaculangan | (add role) |
 | Alyka Denise A. Maralit | (add role) |
+
+<div align="center">
+
+*Report. Rebuild. Recover.* 🌊
+
+</div>

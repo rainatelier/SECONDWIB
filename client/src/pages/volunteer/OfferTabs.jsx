@@ -4,8 +4,8 @@ import MoneyDonate from './MoneyDonate'
 import './OfferTabs.css'
 
 const TABS = [
-  ['goods', 'Goods'],
-  ['money', 'Money'],
+  ['goods', 'Donate goods'],
+  ['money', 'Donate money'],
 ]
 
 function OfferTabs() {

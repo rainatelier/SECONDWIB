@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import Logo from '../Logo'
@@ -183,6 +184,7 @@ function AppLayout() {
       .post(`/notifications/${item.id}/read`)
       .then(setNotes)
       .catch(() => {})
+
     const path = item.link || (kind === 'admin' ? activityTarget(item.text) : null)
     setBellOpen(false)
     if (path) navigate(path)
@@ -222,7 +224,6 @@ function AppLayout() {
     ],
   ].filter((row) => row[0] > 0)
 
-  // Like the design: the dot shows only while there is something unread.
   const hasAlerts = notes.unread > 0
   const crumb = CRUMBS[pathname]
   const messagesPath = '/admin/messages'
@@ -238,6 +239,7 @@ function AppLayout() {
           >
             <i />
           </button>
+
           <div className="app-brand">
             <b>
               SECOND <i>WAVE</i>
@@ -257,6 +259,7 @@ function AppLayout() {
                 onClick={() => setBellOpen(false)}
               />
             )}
+
             <button
               className="icon-button bell-button"
               aria-label="Notifications"
@@ -266,6 +269,7 @@ function AppLayout() {
               <BellIcon />
               {hasAlerts && <span className="bell-dot" />}
             </button>
+
             {bellOpen && (
               <div className="bell-panel" role="dialog" aria-label="Notifications">
                 <div className="bell-head">
@@ -299,11 +303,19 @@ function AppLayout() {
                         ))}
                       </>
                     )}
+
                     <div className="bell-group">RECENT</div>
                     {notes.items.slice(0, 6).map((item) => (
-                      <NoteRow key={item.id} item={item} color={activityColor(item.text)} onOpen={openNote} />
+                      <NoteRow
+                        key={item.id}
+                        item={item}
+                        color={activityColor(item.text)}
+                        onOpen={openNote}
+                      />
                     ))}
-                    {notes.items.length === 0 && <div className="bell-row">No recent activity.</div>}
+                    {notes.items.length === 0 && (
+                      <div className="bell-row">No recent activity.</div>
+                    )}
                   </>
                 ) : (
                   <>
@@ -318,73 +330,18 @@ function AppLayout() {
                       </div>
                     )}
                     {notes.items.slice(0, 6).map((item) => (
-                      <NoteRow key={item.id} item={item} color="#3B82C4" onOpen={openNote} />
+                      <NoteRow
+                        key={item.id}
+                        item={item}
+                        color="#3B82C4"
+                        onOpen={openNote}
+                      />
                     ))}
                     {alerts.messages === 0 && notes.items.length === 0 && (
                       <div className="bell-row">No notifications yet.</div>
                     )}
                   </>
                 )}
-              </div>
-            )}
-          </div>
-
-          <div className="account">
-            {menuOpen && (
-              <button
-                className="account-backdrop"
-                aria-label="Close menu"
-                onClick={() => setMenuOpen(false)}
-              />
-            )}
-            <button
-              className="icon-button"
-              aria-label="Account menu"
-              aria-expanded={menuOpen}
-              onClick={toggleMenu}
-            >
-              {user.photo ? (
-                <img className="icon-photo" src={user.photo} alt="" />
-              ) : (
-                <Icon name="userCircle" />
-              )}
-            </button>
-            {menuOpen && (
-              <div className="account-menu">
-                <div className="account-info">
-                  <b>{user.name}</b>
-                  {user.email}
-                </div>
-                {kind !== 'admin' && (
-                  <Link
-                    className="account-link"
-                    to={`/${kind}/profile`}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    My Profile
-                  </Link>
-                )}
-                {kind === 'community' && (
-                  <>
-                    <Link
-                      className="account-link"
-                      to="/community/map"
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      Barangay Map
-                    </Link>
-                    <Link
-                      className="account-link"
-                      to="/community/help"
-                      onClick={() => setMenuOpen(false)}
-                    >
-                      Help
-                    </Link>
-                  </>
-                )}
-                <button className="account-logout" onClick={handleLogout}>
-                  Log out
-                </button>
               </div>
             )}
           </div>
@@ -409,6 +366,7 @@ function AppLayout() {
                 {group.name && (
                   <div className="sidebar-group">{group.name}</div>
                 )}
+
                 {group.items.map((item) => (
                   <NavLink
                     key={item.to}
@@ -422,21 +380,87 @@ function AppLayout() {
                     <span className="sidebar-icon">
                       <Icon name={item.icon} />
                     </span>
+
                     <span className="sidebar-text">{item.label}</span>
-                    {kind === 'admin' && item.to === messagesPath && alerts.messages > 0 && (
-                      <span className="sidebar-badge">{alerts.messages}</span>
-                    )}
+
+                    {kind === 'admin' &&
+                      item.to === messagesPath &&
+                      alerts.messages > 0 && (
+                        <span className="sidebar-badge">{alerts.messages}</span>
+                      )}
                   </NavLink>
                 ))}
               </div>
             ))}
           </nav>
 
-          {kind !== 'admin' && (
-            <Link
+          <div className="sidebar-account">
+            {menuOpen && (
+              <button
+                className="account-backdrop"
+                aria-label="Close menu"
+                onClick={() => setMenuOpen(false)}
+              />
+            )}
+
+            {menuOpen && (
+              <div className="sidebar-menu">
+                <div className="account-info">
+                  <b>{user.name}</b>
+                  {user.email}
+                </div>
+
+                {kind !== 'admin' && (
+                  <Link
+                    className="account-link"
+                    to={`/${kind}/profile`}
+                    onClick={() => {
+                      setMenuOpen(false)
+                      setDrawerOpen(false)
+                    }}
+                  >
+                    My Profile
+                  </Link>
+                )}
+
+                {kind === 'community' && (
+                  <>
+                    <Link
+                      className="account-link"
+                      to="/community/map"
+                      onClick={() => {
+                        setMenuOpen(false)
+                        setDrawerOpen(false)
+                      }}
+                    >
+                      Barangay Map
+                    </Link>
+
+                    <Link
+                      className="account-link"
+                      to="/community/help"
+                      onClick={() => {
+                        setMenuOpen(false)
+                        setDrawerOpen(false)
+                      }}
+                    >
+                      Help
+                    </Link>
+                  </>
+                )}
+
+                <button className="account-logout" onClick={handleLogout}>
+                  Sign out
+                </button>
+              </div>
+            )}
+
+            <button
+              type="button"
               className="sidebar-profile"
-              to={`/${kind}/profile`}
-              onClick={() => setDrawerOpen(false)}
+              aria-label="Account menu"
+              aria-expanded={menuOpen}
+              onClick={toggleMenu}
             >
               <span className="sidebar-avatar">
                 {user.photo ? (
@@ -445,12 +469,13 @@ function AppLayout() {
                   user.name[0].toUpperCase()
                 )}
               </span>
+
               <span className="sidebar-name">
                 <b>{user.name}</b>
                 <small>{ROLE_PILL[user.role]}</small>
               </span>
-            </Link>
-          )}
+            </button>
+          </div>
         </aside>
 
         {drawerOpen && (
@@ -465,7 +490,9 @@ function AppLayout() {
               <b>{crumb}</b>
             </div>
           )}
+
           <Outlet />
+
           {user.role !== 'admin' && <ChatWidget />}
         </main>
       </div>

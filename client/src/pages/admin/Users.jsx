@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import {
@@ -43,14 +44,16 @@ function Users() {
 
   const count = (value) => users.filter((item) => item.status === value).length
 
-  const visible = users.filter((item) => {
-    const text = `${item.name} ${item.email}`.toLowerCase()
-    return (
-      text.includes(query.trim().toLowerCase()) &&
-      (!role || item.role === role) &&
-      (!status || item.status === status)
-    )
-  })
+  const visible = users
+    .filter((item) => {
+      const text = `${item.name} ${item.email}`.toLowerCase()
+      return (
+        text.includes(query.trim().toLowerCase()) &&
+        (!role || item.role === role) &&
+        (!status || item.status === status)
+      )
+    })
+    .sort((a, b) => (b.id === me.id) - (a.id === me.id))
 
   const replaceUser = (updated) =>
     setUsers((current) =>
@@ -155,6 +158,7 @@ function Users() {
           {error}
         </div>
       )}
+
       {notice && (
         <div className="msg ok" role="status">
           {notice}
@@ -172,6 +176,7 @@ function Users() {
               <th>Actions</th>
             </tr>
           </thead>
+
           <tbody>
             {visible.map((item, index) => {
               const isMe = item.id === me.id
@@ -191,6 +196,7 @@ function Users() {
                       </div>
                     </div>
                   </td>
+
                   <td>
                     <select
                       className="rsel"
@@ -206,10 +212,15 @@ function Users() {
                       ))}
                     </select>
                   </td>
+
                   <td>
                     <StatusPill value={item.status} />
                   </td>
-                  <td style={{ color: 'var(--muted)' }}>{formatDate(item.createdAt)}</td>
+
+                  <td style={{ color: 'var(--muted)' }}>
+                    {formatDate(item.createdAt)}
+                  </td>
+
                   <td className="act">
                     {!isMe && item.status === 'Pending' && (
                       <button
@@ -221,6 +232,7 @@ function Users() {
                         Approve
                       </button>
                     )}
+
                     {!isMe && item.status === 'Suspended' && (
                       <button
                         className="ab f"
@@ -237,6 +249,7 @@ function Users() {
                         Reactivate
                       </button>
                     )}
+
                     {!isMe && item.status === 'Active' && (
                       <button
                         className="ab"
@@ -253,6 +266,7 @@ function Users() {
                         Suspend
                       </button>
                     )}
+
                     {!isMe && !item.emailVerified && (
                       <button className="ab" onClick={() => resendEmail(item)}>
                         Resend email
@@ -266,6 +280,7 @@ function Users() {
         </table>
 
         {loading && <div className="xe">Loading…</div>}
+
         {!loading && !visible.length && (
           <div className="xe">
             <b>No users match your filters</b>
